@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Munkaszerződés — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+/* Munkaszerződés-specifikus */
+.parties {
+  margin: 6mm 0 8mm 0;
+  font-size: 9.5pt;
+  line-height: 1.6;
+}
+.parties .party {
+  margin-bottom: 4mm;
+}
+.parties .party-label {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+  font-size: 8.5pt;
+  color: #555;
+  margin-bottom: 1mm;
+}
+.parties .party-data {
+  padding-left: 4mm;
+  border-left: 2pt solid #1a1a1a;
+}
+section {
+  margin: 5mm 0 3mm 0;
+}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+      {% if ctx.company.company_registration_number %}
+        · Cgsz.: {{ ctx.company.company_registration_number }}
+      {% endif %}
+    </div>
+  </div>
+  <div class="right">{{ ctx.document_type.label_hu }}</div>
+</div>
+
+<h1 class="doc-title">MUNKASZERZŐDÉS</h1>
+
+<p style="text-align: center; margin-bottom: 6mm; font-size: 9pt; color: #555;">
+  amely létrejött a Munka Törvénykönyve (2012. évi I. tv.) 42-46. §-ai szerint
+</p>
+
+<div class="parties">
+
+  <div class="party">
+    <div class="party-label">Munkáltató</div>
+    <div class="party-data">
+      <strong>{{ ctx.company.name }}</strong>
+      {% if ctx.company.address %}<br>székhely: {{ ctx.company.address }}{% endif %}
+      <br>adószám: <span class="mono">{{ ctx.company.tax_number }}</span>
+      {% if ctx.company.company_registration_number %}
+      <br>cégjegyzékszám: <span class="mono">{{ ctx.company.company_registration_number }}</span>
+      {% endif %}
+      {% if ctx.company.representative_name %}
+      <br>képviseli: {{ ctx.company.representative_name }} ({{ ctx.company.representative_title }})
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="party">
+    <div class="party-label">Munkavállaló</div>
+    <div class="party-data">
+      <strong>{{ ctx.employee.full_name }}</strong>
+      {% if ctx.employee.birth_name and ctx.employee.birth_name != ctx.employee.full_name %}
+      <br>születési név: {{ ctx.employee.birth_name }}
+      {% endif %}
+      {% if ctx.employee.birth_place or ctx.employee.birth_date %}
+      <br>született: 
+      {% if ctx.employee.birth_place %}{{ ctx.employee.birth_place }}, {% endif %}
+      {% if ctx.employee.birth_date %}{{ ctx.employee.birth_date.strftime("%Y. %m. %d.") }}{% endif %}
+      {% endif %}
+      {% if ctx.employee.mother_name %}
+      <br>anyja neve: {{ ctx.employee.mother_name }}
+      {% endif %}
+      {% if ctx.employee.address %}
+      <br>lakcíme: {{ ctx.employee.address }}
+      {% endif %}
+      <br>adóazonosító: <span class="mono">{{ ctx.employee.tax_id }}</span>
+      <br>TAJ-szám: <span class="mono">{{ ctx.employee.taj | taj_format }}</span>
+    </div>
+  </div>
+
+</div>
+
+<p style="text-align: center; margin: 4mm 0;">
+  között az alulírott napon és helyen, az alábbi feltételekkel:
+</p>
+
+<h2 class="section">1. § A munkaviszony jellege és időtartama</h2>
+<p>
+  A felek <strong>{{ ctx.employment.kind }}</strong> alapján munkaviszonyt
+  létesítenek, amely
+  {% if ctx.employment.is_indefinite %}
+    <strong>határozatlan időre</strong> jön létre.
+  {% else %}
+    <strong>határozott időre</strong>, {{ ctx.employment.end_date.strftime("%Y. %m. %d.") }}-ig jön létre.
+  {% endif %}
+  A munkaviszony kezdő napja:
+  <strong>{{ ctx.employment.start_date.strftime("%Y. %m. %d.") if ctx.employment.start_date else '—' }}</strong>.
+</p>
+
+{% if ctx.employment.probation_period_months %}
+<p>
+  A felek a munkaviszony első <strong>{{ ctx.employment.probation_period_months }} hónapját
+  próbaidőként</strong> kötik ki (Mt. 45. § (5) bek.). A próbaidő alatt mindkét fél
+  azonnali hatállyal, indoklás nélkül megszüntetheti a munkaviszonyt.
+</p>
+{% endif %}
+
+<h2 class="section">2. § Munkakör és munkavégzés helye</h2>
+<p>
+  A munkavállaló munkaköre:
+  <strong>{{ ctx.employment.job_title or '(a munkaszerződés mellékletében részletezve)' }}</strong>{% if ctx.employment.feor_code %} (FEOR-kód: <span class="mono">{{ ctx.employment.feor_code }}</span>){% endif %}.
+</p>
+{% if ctx.employment.workplace %}
+<p>
+  A munkavégzés helye: <strong>{{ ctx.employment.workplace }}</strong>.
+</p>
+{% else %}
+<p>
+  A munkavégzés helye: a munkáltató mindenkori székhelye.
+</p>
+{% endif %}
+
+<h2 class="section">3. § Munkaidő</h2>
+<p>
+  A munkavállaló munkaideje:
+  <strong>heti {{ ctx.employment.weekly_hours or 40 }} óra</strong>,
+  amely a munkáltató által meghatározott munkarendben kerül beosztásra.
+  Az általános munkarend hétfőtől péntekig, 8:00–16:30 között.
+</p>
+
+<h2 class="section">4. § Bér és bérezési mód</h2>
+<p>
+  A munkavállaló bére:
+  <strong>{{ ctx.employment.agreed_wage | money }} Ft / hó {% if ctx.employment.income_type == 'havi bér' %}(havi bér){% else %}({{ ctx.employment.income_type }}){% endif %}</strong>,
+  bruttó összegben.
+</p>
+<p>
+  A bérfizetés módja: <strong>{{ ctx.employment.payment_method }}</strong>{% if ctx.employment.bank_account_number %},
+  a munkavállaló <span class="mono">{{ ctx.employment.bank_account_number }}</span> számú
+  bankszámlájára{% endif %}. A bérfizetés napja a tárgyhónapot követő hónap 10-e.
+</p>
+
+<h2 class="section">5. § Szabadság</h2>
+<p>
+  A munkavállalót megilleti az Mt. 117. §-a szerinti alapszabadság (évente
+  20 munkanap), amely életkor és gyermekek száma alapján növekszik.
+</p>
+
+<h2 class="section">6. § Felmondási idő</h2>
+<p>
+  A felmondási idő mindkét fél részéről az Mt. 69. § szerint alakul: az
+  első 3 év alatt 30 nap, ezt követően a foglalkoztatás idejétől függően
+  legfeljebb 90 napig terjedhet.
+</p>
+
+<h2 class="section">7. § Záró rendelkezések</h2>
+<ol>
+  <li>A felek a jelen szerződésben nem szabályozott kérdésekben a Munka
+      Törvénykönyve (2012. évi I. tv.) rendelkezéseit tekintik irányadónak.</li>
+  <li>A szerződést a felek elolvasás után, mint akaratukkal mindenben egyezőt,
+      jóváhagyólag aláírják.</li>
+  <li>A szerződés <strong>2 példányban</strong> készült, melyből 1-1 példány a
+      munkáltatónál és a munkavállalónál marad.</li>
+</ol>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {% if ctx.company.representative_name %}{{ ctx.company.representative_name }}<br>{% endif %}
+    munkáltató<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} · 
+  Mt. 2012. évi I. tv.-nek megfelelő szerződés-sablon
+</div>
+
+</body>
+</html>

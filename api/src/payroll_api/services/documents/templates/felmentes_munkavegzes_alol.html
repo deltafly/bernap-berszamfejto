@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Felmentés a munkavégzés alól — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+.notice-box { background: #fef3c7; border-left: 3pt solid #d97706; padding: 4mm 5mm; margin: 5mm 0; }
+.notice-box strong { color: #92400e; }
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">FELMENTÉS</div>
+</div>
+
+<h1 class="doc-title">FELMENTÉS A MUNKAVÉGZÉS ALÓL</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  Mt. (2012. évi I. tv.) 70. § (3) bek. alapján
+</p>
+
+<div class="data-block">
+  <div class="row"><div class="label">Munkavállaló:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  {% if ctx.employee.personnel_number %}
+  <div class="row"><div class="label">Törzsszám:</div>
+    <div class="value mono">{{ ctx.employee.personnel_number }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Munkakör:</div>
+    <div class="value">{{ ctx.employment.job_title or '...' }}</div></div>
+</div>
+
+<p>
+  Tisztelt <strong>{{ ctx.employee.full_name }}</strong>!
+</p>
+
+<p>
+  A {{ ctx.extras.notice_date or ctx.issue_date_hu }}-án közölt
+  <strong>{{ ctx.extras.termination_kind or 'munkáltatói felmondás' }}</strong>-ra
+  tekintettel — a Munka Törvénykönyve <strong>70. § (3) bekezdése</strong>
+  alapján — Önt a felmondási idő
+  {% if ctx.extras.partial_release %}<strong>egy részére</strong>{% else %}<strong>teljes idejére</strong>{% endif %}
+  felmentjük a munkavégzési kötelezettség alól.
+</p>
+
+<div class="notice-box">
+  <strong>A felmentés időtartama:</strong>
+  <strong>{{ ctx.extras.release_start or '...' }}</strong>-tól
+  <strong>{{ ctx.extras.release_end or '...' }}</strong>-ig
+  ({{ ctx.extras.release_days or '...' }} naptári nap).
+</div>
+
+<h2 class="section">A felmentés alatti járandóságok</h2>
+<ol style="margin: 2mm 0;">
+  <li>A felmentési időre Önt <strong>távolléti díj</strong> illeti meg
+      (Mt. 70. § (3) bek.). A távolléti díj az Mt. 148. § alapján kerül
+      megállapításra: az alapbér + rendszeres pótlékok átlaga.</li>
+  <li>A távolléti díj havonta, a tárgyhónapot követő hónap 10-éig
+      kerül a megadott bankszámlájára átutalásra.</li>
+  <li>A felmentési idő alatt Ön <strong>más munkáltatónál is folytathat
+      keresőtevékenységet</strong> — ez a távolléti díjat nem befolyásolja
+      (Mt. 70. § (4) bek.).</li>
+  <li>A felmentési idő alatt Ön <strong>nem köteles</strong> a munkahelyén
+      tartózkodni, de a munkáltatóval folyamatos kapcsolatot kell tartania.</li>
+</ol>
+
+<h2 class="section">Visszaszolgáltatandó vagyontárgyak</h2>
+<p>
+  A felmentés első napjáig kérjük az alábbi munkáltatói tulajdonú
+  vagyontárgyak átadás-átvétel alapján történő visszaszolgáltatását:
+</p>
+<ul style="margin: 2mm 0; font-size: 9.5pt;">
+  <li>Laptop / asztali számítógép</li>
+  <li>Mobiltelefon, hozzá tartozó SIM-kártya</li>
+  <li>Beléptető-kártya</li>
+  <li>Iratok, dokumentumok</li>
+  <li>Cégautó (ha van), kulcsok</li>
+  <li>Egyéb munkaeszközök</li>
+</ul>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {% if ctx.company.representative_name %}{{ ctx.company.representative_name }}<br>{% endif %}
+    munkáltató<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (átvettem)
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Mt. 2012. évi I. tv. 70. § (3)–(4) bek.
+</div>
+</body>
+</html>

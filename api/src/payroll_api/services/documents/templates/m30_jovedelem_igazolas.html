@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>M30 — Éves jövedelemigazolás — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+.section-banner {
+  background: #1a1a1a; color: #fff; padding: 2.5mm 4mm;
+  margin: 5mm 0 3mm 0; font-size: 9.5pt; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5pt;
+}
+
+.summary-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm;
+  margin: 4mm 0;
+}
+.summary-grid .stat {
+  background: #f9f9f9; border: 1px solid #ccc; padding: 3mm 4mm;
+}
+.summary-grid .stat .label {
+  font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.3pt;
+  color: #555; margin-bottom: 1mm;
+}
+.summary-grid .stat .value {
+  font-size: 14pt; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.summary-grid .stat.highlight {
+  background: #ecfdf5; border-color: #047857;
+}
+.summary-grid .stat.highlight .value { color: #064e3b; }
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">M30 ÉVES IGAZOLÁS</div>
+</div>
+
+<h1 class="doc-title">M30 — MUNKÁLTATÓI ÉVES JÖVEDELEMIGAZOLÁS</h1>
+<p style="text-align: center; color: #888; font-size: 8.5pt; margin: 0 0 4mm 0;">
+  1995. évi CXVII. tv. (Szja tv.) 49/B. § alapján · Adóév:
+  <strong>{{ ctx.extras.tax_year or (ctx.issue_date.year - 1) }}</strong>
+  {% if ctx.extras.is_partial_year %}
+  · <strong style="color: #b91c1c;">RÉSZLEGES ÉV (kilépéses)</strong>:
+  {{ ctx.extras.period_from or '...' }} – {{ ctx.extras.period_to or '...' }}
+  {% endif %}
+</p>
+
+{% if ctx.extras.is_partial_year %}
+<div style="background: #fef3c7; border-left: 3pt solid #d97706; padding: 4mm 5mm; margin: 4mm 0; font-size: 9pt;">
+  <strong style="color: #92400e;">FIGYELEM — Kilépéses M30:</strong>
+  Az igazolás a fenti csonka-évi időszakra vonatkozik (jogviszony megszűnése
+  miatt). A munkavállalónak az adóév végén — ha más munkáltatónál is
+  dolgozott — az összes munkáltatói M30-as igazolását együtt kell felhasználnia
+  az éves SZJA-bevalláshoz (Szja tv. 11. §).
+</div>
+{% endif %}
+
+<div class="section-banner">1. A munkavállaló adatai</div>
+
+<div class="data-block">
+  <div class="row"><div class="label">Név:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  <div class="row"><div class="label">Adóazonosító jel:</div>
+    <div class="value mono">{{ ctx.employee.tax_id }}</div></div>
+  <div class="row"><div class="label">Lakcím:</div>
+    <div class="value">{{ ctx.employee.address or '...' }}</div></div>
+  <div class="row"><div class="label">Jogviszony típusa:</div>
+    <div class="value">{{ ctx.employment.kind }}</div></div>
+</div>
+
+<div class="section-banner">2. Az adóévben szerzett jövedelem és levont közterhek</div>
+
+<table class="pay-history">
+  <thead>
+    <tr>
+      <th class="left">Időszak</th>
+      <th>Bruttó jövedelem (Ft)</th>
+      <th>Levont SZJA-előleg (Ft)</th>
+      <th>Levont TBJ (Ft)</th>
+      <th>Nettó kifizetésre (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in ctx.pay_history %}
+    <tr>
+      <td class="left">{{ p.label_hu }}</td>
+      <td>{{ p.gross_total | money }}</td>
+      <td>{{ ((p.gross_total - p.net_payable) * 45 / 100) | round(0) | int | money }}</td>
+      <td>{{ ((p.gross_total - p.net_payable) * 55 / 100) | round(0) | int | money }}</td>
+      <td><strong>{{ p.net_payable | money }}</strong></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td class="left">ÖSSZESEN</td>
+      <td>{{ ctx.total_pay_history_gross | money }}</td>
+      <td>{{ ((ctx.total_pay_history_gross - ctx.total_pay_history_net) * 45 / 100) | round(0) | int | money }}</td>
+      <td>{{ ((ctx.total_pay_history_gross - ctx.total_pay_history_net) * 55 / 100) | round(0) | int | money }}</td>
+      <td>{{ ctx.total_pay_history_net | money }}</td>
+    </tr>
+  </tfoot>
+</table>
+
+<div class="section-banner">3. Adóévi összesítő</div>
+
+<div class="summary-grid">
+  <div class="stat">
+    <div class="label">Összevont adóalap</div>
+    <div class="value">{{ ctx.total_pay_history_gross | money }} Ft</div>
+  </div>
+  <div class="stat">
+    <div class="label">Igénybe vett kedvezmények</div>
+    <div class="value">{{ ctx.extras.total_credits | default(0) | money }} Ft</div>
+  </div>
+  <div class="stat">
+    <div class="label">Összes levont közteher</div>
+    <div class="value">{{ (ctx.total_pay_history_gross - ctx.total_pay_history_net) | money }} Ft</div>
+  </div>
+  <div class="stat highlight">
+    <div class="label">Nettó kifizetés</div>
+    <div class="value">{{ ctx.total_pay_history_net | money }} Ft</div>
+  </div>
+</div>
+
+<div class="statement-box">
+  <p style="margin: 0;">
+    Igazoljuk, hogy a fenti összegek a NAV által előírt 2608M havi bevallásokon
+    keresztül bejelentésre, és az összes közteher (SZJA-előleg, TBJ, SZHO)
+    határidőben befizetésre került. Az adóévre vonatkozó M30-as igazolás
+    az Szja tv. 49/B. § (3) bek. alapján a munkavállaló éves
+    személyi-jövedelemadó-bevallás-tervezetének (eSZJA) készítéséhez szolgál.
+  </p>
+</div>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {% if ctx.company.representative_name %}{{ ctx.company.representative_name }}<br>{% endif %}
+    {{ ctx.company.representative_title or 'cégszerű aláírás' }}<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Szja tv. 49/B. § szerint · A munkavállalónak az adóévet követő január 31-éig kell átadni
+</div>
+</body>
+</html>

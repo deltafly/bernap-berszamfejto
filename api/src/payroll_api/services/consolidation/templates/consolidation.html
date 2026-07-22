@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Cégcsoport-konszolidáció — {{ report.label_hu }}</title>
+<style>
+@page { size: A4; margin: 14mm; @bottom-right {
+  content: "oldal " counter(page) " / " counter(pages); font-size: 8pt; color: #888; } }
+
+body { font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 9pt;
+        line-height: 1.5; color: #1a1a1a; margin: 0; }
+
+.header { display: flex; justify-content: space-between; align-items: flex-start;
+           border-bottom: 2px solid #1a1a1a; padding-bottom: 4mm; margin-bottom: 6mm; }
+.header h1 { font-size: 15pt; margin: 0 0 1mm 0; }
+.header .right h2 { font-size: 14pt; margin: 0; }
+.header .right .period { font-size: 11pt; color: #555; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm;
+             margin: 4mm 0; }
+.kpi { background: #f4f4f4; border: 1px solid #ccc; padding: 4mm 5mm; }
+.kpi.highlight { background: #ecfdf5; border-color: #047857; }
+.kpi .label { font-size: 7pt; text-transform: uppercase; letter-spacing: 0.5pt;
+              color: #555; display: block; margin-bottom: 1mm; }
+.kpi .value { font-size: 14pt; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi.highlight .value { color: #064e3b; }
+
+table.companies { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 4mm 0; }
+table.companies th { background: #1a1a1a; color: #fff; padding: 2.5mm 2mm;
+                      font-size: 7pt; text-transform: uppercase; letter-spacing: 0.3pt;
+                      text-align: left; }
+table.companies th.right { text-align: right; }
+table.companies td { padding: 2.2mm 2mm; border-bottom: 1px solid #e5e5e5;
+                      font-variant-numeric: tabular-nums; }
+table.companies td.right { text-align: right; }
+table.companies tr:nth-child(even) { background: #f9f9f9; }
+table.companies tfoot td { background: #1a1a1a; color: #fff; font-weight: 700;
+                            padding: 3mm 2mm; }
+table.companies tr.growth-positive .growth { color: #047857; }
+table.companies tr.growth-negative .growth { color: #b91c1c; }
+
+.footer-info { margin-top: 8mm; padding-top: 3mm; border-top: 1px solid #e5e5e5;
+                font-size: 7.5pt; color: #888; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="left">
+    <h1>{{ report.tenant_name }}</h1>
+    <div style="font-size: 8.5pt; color: #555;">
+      Cégcsoport-szintű havi konszolidáció
+    </div>
+  </div>
+  <div class="right" style="text-align: right;">
+    <h2>KONSZOLIDÁCIÓ</h2>
+    <div class="period">{{ report.label_hu }}</div>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <span class="label">Cégek száma</span>
+    <span class="value">{{ report.total_companies }}</span>
+  </div>
+  <div class="kpi">
+    <span class="label">Összes dolgozó</span>
+    <span class="value">{{ report.total_employees }}</span>
+  </div>
+  <div class="kpi">
+    <span class="label">Össz bruttó bér (Ft)</span>
+    <span class="value">{{ report.grand_total_gross | money }}</span>
+  </div>
+  <div class="kpi highlight">
+    <span class="label">Össz NAV-fizetés (Ft)</span>
+    <span class="value">{{ report.grand_total_nav | money }}</span>
+  </div>
+</div>
+
+<h2 style="font-size: 11pt; margin: 6mm 0 2mm 0;">Cégenkénti bontás</h2>
+
+<table class="companies">
+  <thead>
+    <tr>
+      <th style="width: 5%;">#</th>
+      <th>Cégnév</th>
+      <th style="width: 13%;">Adószám</th>
+      <th class="right" style="width: 7%;">Fő</th>
+      <th class="right" style="width: 13%;">Bruttó (Ft)</th>
+      <th class="right" style="width: 11%;">Nettó (Ft)</th>
+      <th class="right" style="width: 11%;">NAV (Ft)</th>
+      <th class="right" style="width: 9%;">Átlag bruttó/fő</th>
+      <th class="right" style="width: 8%;">Növek.</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in report.companies %}
+    <tr class="{% if c.gross_growth_pct and c.gross_growth_pct > 0 %}growth-positive{% elif c.gross_growth_pct and c.gross_growth_pct < 0 %}growth-negative{% endif %}">
+      <td>{{ loop.index }}.</td>
+      <td><strong>{{ c.company_name }}</strong></td>
+      <td>{{ c.company_tax_number }}</td>
+      <td class="right">{{ c.employee_count }}</td>
+      <td class="right">{{ c.total_gross | money }}</td>
+      <td class="right">{{ c.total_net | money }}</td>
+      <td class="right">{{ c.total_nav_payment | money }}</td>
+      <td class="right">{{ c.avg_gross_per_employee | money }}</td>
+      <td class="right growth">
+        {% if c.gross_growth_pct is not none %}
+          {% if c.gross_growth_pct > 0 %}+{% endif %}{{ c.gross_growth_pct }}%
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="3">ÖSSZESEN ({{ report.total_companies }} cég)</td>
+      <td class="right">{{ report.total_employees }}</td>
+      <td class="right">{{ report.grand_total_gross | money }}</td>
+      <td class="right">{{ report.grand_total_net | money }}</td>
+      <td class="right">{{ report.grand_total_nav | money }}</td>
+      <td class="right">—</td>
+      <td class="right">—</td>
+    </tr>
+  </tfoot>
+</table>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ report.generated_at.strftime('%Y. %m. %d.') }} ·
+  forrás: pay_run snapshotok · "Növek." oszlop = bruttó-bér változás az előző hónaphoz képest
+</div>
+
+</body>
+</html>

@@ -1,0 +1,185 @@
+/* Közös stílus a magyar HR-dokumentumokhoz — letterhead-szerű */
+@page {
+  size: A4;
+  margin: 18mm 18mm 18mm 18mm;
+  @bottom-right {
+    content: "oldal " counter(page) " / " counter(pages);
+    font-family: 'IBM Plex Sans', Arial, sans-serif;
+    font-size: 8.5pt;
+    color: #888;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'IBM Plex Sans', Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.55;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+/* Cégfej — minden dokumentum tetején */
+.company-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #1a1a1a;
+  padding-bottom: 6mm;
+  margin-bottom: 8mm;
+}
+.company-header .left h1 {
+  font-size: 15pt;
+  margin: 0 0 1mm 0;
+  font-weight: 700;
+  letter-spacing: -0.2pt;
+}
+.company-header .left .meta {
+  font-size: 8.5pt;
+  color: #555;
+  line-height: 1.6;
+  font-family: 'JetBrains Mono', monospace;
+}
+.company-header .right {
+  text-align: right;
+  font-size: 8pt;
+  color: #888;
+  letter-spacing: 1.2pt;
+  text-transform: uppercase;
+}
+
+/* Cím */
+h1.doc-title {
+  font-size: 16pt;
+  font-weight: 700;
+  text-align: center;
+  margin: 4mm 0 8mm 0;
+  letter-spacing: 0.5pt;
+}
+
+/* Adatblokk */
+.data-block {
+  margin: 4mm 0 6mm 0;
+}
+.data-block .row {
+  display: flex;
+  margin-bottom: 1.5mm;
+  font-size: 9.5pt;
+}
+.data-block .label {
+  width: 50mm;
+  color: #555;
+  flex-shrink: 0;
+}
+.data-block .value {
+  font-weight: 600;
+}
+.data-block .value.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+}
+
+/* Szakasz-cím (Mt. XX. § stb.) */
+h2.section {
+  font-size: 11pt;
+  font-weight: 700;
+  margin: 7mm 0 2mm 0;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 1mm;
+}
+
+/* Bekezdés-szövegek */
+p {
+  margin: 0 0 3mm 0;
+  text-align: justify;
+}
+ol, ul {
+  margin: 1mm 0 3mm 0;
+  padding-left: 6mm;
+}
+ol li, ul li {
+  margin-bottom: 1mm;
+}
+
+/* Aláírás-blokk (alul) */
+.signatures {
+  margin-top: 14mm;
+  display: flex;
+  justify-content: space-between;
+}
+.signatures .sig {
+  width: 70mm;
+  border-top: 1px solid #1a1a1a;
+  padding-top: 2mm;
+  font-size: 8.5pt;
+  color: #555;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1pt;
+}
+
+/* Dátum-hely */
+.place-date {
+  text-align: right;
+  margin: 8mm 0 4mm 0;
+  font-size: 9.5pt;
+}
+
+/* Pay-history tábla */
+table.pay-history {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin: 4mm 0 4mm 0;
+}
+table.pay-history th {
+  padding: 2.2mm 2mm;
+  border-bottom: 1.5pt solid #1a1a1a;
+  background: #f4f4f4;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.3pt;
+  text-align: right;
+  font-weight: 600;
+  color: #444;
+}
+table.pay-history th.left { text-align: left; }
+table.pay-history td {
+  padding: 2mm 2mm;
+  border-bottom: 1px solid #e5e5e5;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+table.pay-history td.left { text-align: left; }
+table.pay-history tfoot td {
+  background: #1a1a1a;
+  color: #fff;
+  font-weight: 700;
+  padding: 3mm 2mm;
+  font-size: 10pt;
+  border-bottom: none;
+}
+
+/* Igazolás-doboz (zárlat) */
+.statement-box {
+  border-left: 3pt solid #1a1a1a;
+  padding: 3mm 5mm;
+  margin: 5mm 0;
+  background: #f9f9f9;
+}
+
+.purpose-text {
+  font-style: italic;
+  color: #444;
+  margin: 4mm 0;
+}
+
+/* Footer-info */
+.footer-info {
+  margin-top: 12mm;
+  padding-top: 4mm;
+  border-top: 1px solid #e5e5e5;
+  font-size: 7.5pt;
+  color: #888;
+}

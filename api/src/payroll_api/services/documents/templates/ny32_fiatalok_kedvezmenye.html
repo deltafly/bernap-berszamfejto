@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>NY32 — 25 év alattiak kedvezménye — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+.section-banner {
+  background: #1a1a1a;
+  color: #fff;
+  padding: 2.5mm 4mm;
+  margin: 5mm 0 3mm 0;
+  font-size: 9.5pt;
+  font-weight: 700;
+  letter-spacing: 0.5pt;
+  text-transform: uppercase;
+}
+
+.benefit-box {
+  background: #ecfdf5;
+  border: 2pt solid #047857;
+  padding: 5mm 6mm;
+  margin: 5mm 0;
+  text-align: center;
+}
+.benefit-box .label {
+  font-size: 8.5pt;
+  text-transform: uppercase;
+  letter-spacing: 1.5pt;
+  color: #064e3b;
+  margin-bottom: 2mm;
+}
+.benefit-box .value {
+  font-size: 16pt;
+  font-weight: 700;
+  color: #064e3b;
+}
+.benefit-box .duration {
+  font-size: 9pt;
+  color: #555;
+  margin-top: 2mm;
+}
+
+.declaration-list {
+  font-size: 9pt;
+  margin: 3mm 0;
+}
+.declaration-list li {
+  margin-bottom: 2mm;
+}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">NY32 — FIATALOK KEDV.</div>
+</div>
+
+<h1 class="doc-title">NY32</h1>
+<p style="text-align: center; color: #555; font-size: 10pt; margin: -4mm 0 2mm 0;">
+  Adómentességi nyilatkozat — 25 év alatti fiatalok kedvezménye
+</p>
+<p style="text-align: center; color: #888; font-size: 8.5pt; margin: 0 0 4mm 0;">
+  1995. évi CXVII. tv. (Szja tv.) 29/F. § alapján
+</p>
+
+<div class="section-banner">1. A nyilatkozó adatai</div>
+
+<div class="data-block">
+  <div class="row"><div class="label">Munkavállaló neve:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  <div class="row"><div class="label">Adóazonosító jel:</div>
+    <div class="value mono">{{ ctx.employee.tax_id }}</div></div>
+  <div class="row"><div class="label">Születési dátum:</div>
+    <div class="value">
+      {% if ctx.employee.birth_date %}<strong>{{ ctx.employee.birth_date.strftime("%Y. %m. %d.") }}</strong>{% else %}...{% endif %}
+    </div>
+  </div>
+  {% if ctx.extras.age_in_year %}
+  <div class="row"><div class="label">Életkor a tárgyévben:</div>
+    <div class="value">{{ ctx.extras.age_in_year }} év</div></div>
+  {% endif %}
+  {% if ctx.extras.age_25_birthday %}
+  <div class="row"><div class="label">A 25. életév betöltése:</div>
+    <div class="value"><strong>{{ ctx.extras.age_25_birthday }}</strong></div></div>
+  {% endif %}
+  <div class="row"><div class="label">Munkáltató:</div>
+    <div class="value">{{ ctx.company.name }}</div></div>
+  <div class="row"><div class="label">Adóév:</div>
+    <div class="value"><strong>{{ ctx.extras.tax_year or ctx.issue_date.year }}</strong></div></div>
+</div>
+
+<div class="benefit-box">
+  <div class="label">A kedvezmény mértéke</div>
+  <div class="value">a havi minimálbér összegéig adómentes</div>
+  <div class="duration">2026-ban: havi 322 800 Ft adómentes jövedelem; e fölött SZJA-fizetési kötelezettség (15%)</div>
+</div>
+
+<div class="section-banner">2. A kedvezmény igénybevétele</div>
+
+<p style="font-size: 9.5pt; margin: 0 0 3mm 0;">
+  Kérem, hogy a {{ ctx.extras.tax_year or ctx.issue_date.year }}. évre vonatkozóan a havi
+  adóelőleg-megállapítás során vegye figyelembe a Szja tv. 29/F. § szerinti, 25 év
+  alatti fiatalok kedvezményét.
+</p>
+
+<div class="data-block" style="margin-left: 4mm;">
+  <div class="row">
+    <div class="label">☐ Teljes kedvezmény:</div>
+    <div class="value">{% if not ctx.extras.partial_benefit %}× havi minimálbér mértékéig{% else %}—{% endif %}</div>
+  </div>
+  <div class="row">
+    <div class="label">☐ Részleges kedvezmény:</div>
+    <div class="value">
+      {% if ctx.extras.partial_benefit_amount %}× havi {{ ctx.extras.partial_benefit_amount | money }} Ft mértékéig{% else %}—{% endif %}
+    </div>
+  </div>
+</div>
+
+{% if ctx.extras.benefit_until_date %}
+<p style="font-size: 9.5pt; margin: 3mm 0;">
+  Igazolom, hogy a kedvezmény-jogosultságom <strong>{{ ctx.extras.benefit_until_date }}-ig</strong>
+  áll fenn (a 25. életév betöltését követő hónap utolsó napjáig).
+</p>
+{% endif %}
+
+<div class="section-banner">3. Nyilatkozat</div>
+
+<ul class="declaration-list">
+  <li>A fenti adatok a valóságnak megfelelnek.</li>
+  <li>Tudomásul veszem, hogy a kedvezmény <strong>kizárólag az összevont adóalapba tartozó jövedelmek</strong> után érvényesíthető (munkabér, megbízási díj stb.). Külön adózó jövedelmekre (pl. ingatlan-értékesítés) nem vonatkozik.</li>
+  <li>A 25. életév betöltését követő hónap utolsó napjával a kedvezmény-jogosultságom megszűnik. <strong>Új nyilatkozatot a kedvezmény megszűnése után nem teszek</strong>; a munkáltató ettől kezdve a teljes adóelőleget köteles levonni.</li>
+  <li>Tudomásul veszem, hogy a valótlan tartalmú nyilatkozat alapján igénybevett kedvezmény jogosulatlan adóelőleg-csökkentésnek minősül, és <strong>visszafizetésére + 12% bírságra</strong> köteles vagyok az adóévre vonatkozó adóbevallásban (Szja tv. 46. § (8) bek.).</li>
+</ul>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    nyilatkozó (munkavállaló)
+  </div>
+  <div class="sig">
+    munkáltatói képviselő<br>
+    (átvettem)<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Szja tv. 1995. évi CXVII. tv. 29/F. § szerint
+</div>
+
+</body>
+</html>

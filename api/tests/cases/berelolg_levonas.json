@@ -1,0 +1,42 @@
+{
+  "case_id": "berelolg_levonas",
+  "engine": "pay_run",
+  "title": "Bérelőleg-levonás a nettóból — Mt. 161. §",
+  "legal_review_status": "PENDING_EXPERT_SIGNOFF",
+  "notes": [
+    "Teszt cég: Próbacég Logisztika Kft. Dolgozó: Varga Sándor, aki korábban",
+    "bérelőleget kapott; a tárgyhavi nettóból fix 50 000 Ft levonás történik",
+    "(Mt. 161. § levonási korlát alatt). Az engine a fix levonást a nettóból",
+    "vonja. Golden = engine-számolt karakterizáció, bérszakértői jóváhagyásig."
+  ],
+  "company": { "name": "Próbacég Logisztika Kft.", "tax_number": "11111111-2-41" },
+  "employee": { "full_name": "Varga Sándor", "birth_date": "1986-11-30" },
+  "tax_constants_year": 2026,
+  "months": [
+    {
+      "period_year": 2026,
+      "period_month": 10,
+      "workdays_in_month": 22,
+      "worked_days": 22,
+      "incomes": [
+        { "code": "0100", "name": "Havi alapbér", "amount": 400000 }
+      ],
+      "deductions": [
+        { "code": "9100", "name": "Bérelőleg-levonás", "fixed_amount": 50000, "priority": 50 }
+      ],
+      "expected": {
+        "wage_income": "400000.00",
+        "consolidated_income": "400000.00",
+        "consolidated_tax_base": "400000.00",
+        "total_deductions": "184000.00",
+        "withheld_tax_advance": "60000.00",
+        "pension_contribution": "40000.00",
+        "health_insurance_in_kind": "16000.00",
+        "health_insurance_cash": "12000.00",
+        "labor_market_contribution": "6000.00",
+        "szocho": "52000.00",
+        "net_payable": "216000"
+      }
+    }
+  ]
+}

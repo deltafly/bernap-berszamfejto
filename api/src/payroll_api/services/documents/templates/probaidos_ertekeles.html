@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Próbaidős értékelés — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+.eval-table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 3mm 0; }
+.eval-table th { background: #1a1a1a; color: #fff; padding: 2.5mm; font-size: 7.5pt;
+                  text-transform: uppercase; letter-spacing: 0.3pt; text-align: left; }
+.eval-table th.center { text-align: center; }
+.eval-table td { padding: 2.2mm; border: 0.5pt solid #ccc; }
+.eval-table td.center { text-align: center; }
+.decision-box { background: #ecfdf5; border: 2pt solid #047857; padding: 4mm 5mm; margin: 5mm 0; }
+.decision-box.reject { background: #fee2e2; border-color: #b91c1c; }
+.decision-box strong { color: #064e3b; font-size: 11pt; }
+.decision-box.reject strong { color: #7f1d1d; }
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">PRÓBAIDŐS ÉRTÉKELÉS</div>
+</div>
+
+<h1 class="doc-title">PRÓBAIDŐS ÉRTÉKELÉS</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  Mt. (2012. évi I. tv.) 45. § (5) bek. alapján
+</p>
+
+<div class="data-block">
+  <div class="row"><div class="label">Munkavállaló:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  {% if ctx.employee.personnel_number %}
+  <div class="row"><div class="label">Törzsszám:</div>
+    <div class="value mono">{{ ctx.employee.personnel_number }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Munkakör:</div>
+    <div class="value">{{ ctx.employment.job_title or '...' }}</div></div>
+  <div class="row"><div class="label">Próbaidő kezdete:</div>
+    <div class="value">{{ ctx.employment.start_date.strftime("%Y. %m. %d.") if ctx.employment.start_date else '...' }}</div></div>
+  <div class="row"><div class="label">Próbaidő lejárta:</div>
+    <div class="value"><strong>{{ ctx.extras.probation_end_date or '...' }}</strong></div></div>
+  <div class="row"><div class="label">Közvetlen vezető:</div>
+    <div class="value">{{ ctx.extras.supervisor_name or '...' }}</div></div>
+</div>
+
+<h2 class="section">Értékelési szempontok</h2>
+
+<table class="eval-table">
+  <thead>
+    <tr>
+      <th>Szempont</th>
+      <th class="center">Kiváló</th>
+      <th class="center">Megfelelő</th>
+      <th class="center">Fejlesztendő</th>
+      <th class="center">Nem megfelelő</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for crit in ctx.extras.criteria or [
+      {'label':'Szakmai tudás', 'rating':'good'},
+      {'label':'Munka minősége', 'rating':'good'},
+      {'label':'Munkatempó', 'rating':'good'},
+      {'label':'Pontosság, megbízhatóság', 'rating':'good'},
+      {'label':'Önállóság', 'rating':'good'},
+      {'label':'Csapatmunka', 'rating':'good'},
+      {'label':'Kommunikációs készség', 'rating':'good'},
+      {'label':'Tanulási hajlandóság', 'rating':'good'},
+      {'label':'Általános hozzáállás', 'rating':'good'},
+    ] %}
+    <tr>
+      <td>{{ crit.label }}</td>
+      <td class="center">{% if crit.rating == 'excellent' %}☒{% else %}☐{% endif %}</td>
+      <td class="center">{% if crit.rating == 'good' %}☒{% else %}☐{% endif %}</td>
+      <td class="center">{% if crit.rating == 'improve' %}☒{% else %}☐{% endif %}</td>
+      <td class="center">{% if crit.rating == 'unsatisfactory' %}☒{% else %}☐{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="section">Részletes szöveges értékelés</h2>
+<p>
+  {{ ctx.extras.detailed_evaluation or '(A közvetlen vezető szöveges értékelése: '
+                                       'pozitívumok, fejlesztendő területek, '
+                                       'kollégákkal való együttműködés, kezdeményezőkészség stb.)' }}
+</p>
+
+<h2 class="section">Döntés</h2>
+
+{% if ctx.extras.decision == 'continue' %}
+<div class="decision-box">
+  <strong>☒ A jogviszonyt fenntartjuk</strong> — a munkavállaló alkalmasnak
+  bizonyult, a próbaidő után a határozatlan idejű munkaviszony folytatódik.
+</div>
+{% elif ctx.extras.decision == 'terminate' %}
+<div class="decision-box reject">
+  <strong>☒ A jogviszonyt megszüntetjük</strong> — a próbaidő alatt a Mt.
+  79. § (1) a) pontja alapján <strong>azonnali hatállyal, indoklás nélkül</strong>.
+  A megszűnés időpontja: <strong>{{ ctx.extras.termination_date or '...' }}</strong>.
+</div>
+{% else %}
+<div style="margin: 4mm 0;">
+  <div style="margin-bottom: 2mm;">☐ <strong>A jogviszonyt fenntartjuk</strong> — a próbaidő után a határozatlan idejű munkaviszony folytatódik.</div>
+  <div>☐ <strong>A jogviszonyt megszüntetjük</strong> — Mt. 79. § (1) a) alapján azonnali hatállyal, indoklás nélkül.</div>
+</div>
+{% endif %}
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.extras.supervisor_name or 'közvetlen vezető' }}<br>
+    értékelő
+  </div>
+  <div class="sig">
+    {% if ctx.company.representative_name %}{{ ctx.company.representative_name }}<br>{% endif %}
+    munkáltatói képviselő<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (megismertem)
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Mt. 2012. évi I. tv. 45. § (5) bek., 79. § (1) a)
+</div>
+</body>
+</html>

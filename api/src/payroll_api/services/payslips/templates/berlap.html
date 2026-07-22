@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Bérlap — {{ employee.full_name }} — {{ period.label_hu }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 12mm 14mm 12mm;
+    @bottom-right {
+      content: counter(page) "/" counter(pages);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 8pt;
+      color: #666;
+    }
+    @bottom-left {
+      content: "Bérlap · {{ period.label_hu }} · {{ employee.full_name }}";
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 8pt;
+      color: #666;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'IBM Plex Sans', 'Liberation Sans', sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.4;
+    color: #111;
+  }
+  .mono { font-family: 'IBM Plex Mono', 'Courier New', monospace; }
+  .num  { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+  header.head {
+    border-bottom: 2px solid #111;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+  .head .employer .nm { font-weight: 700; font-size: 13pt; letter-spacing: -0.01em; }
+  .head .employer .row { color: #444; font-size: 9pt; margin-top: 2px; }
+  .head .employer .tax { font-family: 'IBM Plex Mono', monospace; font-size: 8.5pt; color: #444; }
+  .head .doctitle {
+    text-align: right;
+    border: 1.5px solid #111;
+    padding: 8px 14px;
+    border-radius: 2px;
+  }
+  .head .doctitle .label {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 8pt;
+    font-weight: 600;
+    color: #444;
+  }
+  .head .doctitle .period {
+    font-size: 14pt;
+    font-weight: 700;
+    margin-top: 2px;
+    letter-spacing: -0.01em;
+  }
+
+  .person-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid #ccc;
+    margin-bottom: 14px;
+  }
+  .person-grid > div {
+    padding: 6px 10px;
+    border-bottom: 1px solid #eee;
+    border-right: 1px solid #eee;
+    font-size: 9pt;
+  }
+  .person-grid > div:nth-child(2n) { border-right: none; }
+  .person-grid label {
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 7.5pt;
+    font-weight: 600;
+    color: #666;
+    margin-bottom: 1px;
+  }
+
+  section {
+    margin-bottom: 14px;
+    page-break-inside: avoid;
+  }
+  section h2 {
+    font-size: 10pt;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #444;
+    border-bottom: 1px solid #aaa;
+    padding-bottom: 3px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  table.list {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  table.list th, table.list td {
+    padding: 4px 6px;
+    border-bottom: 1px solid #eee;
+    font-size: 9pt;
+    vertical-align: top;
+  }
+  table.list th {
+    text-align: left;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 7.5pt;
+    border-bottom: 1.5px solid #999;
+  }
+  table.list .code {
+    font-family: 'IBM Plex Mono', monospace;
+    color: #777;
+    font-size: 8.5pt;
+    width: 38px;
+  }
+  table.list .qty { width: 78px; color: #555; font-size: 8.5pt; }
+  table.list .unit-price { width: 90px; color: #555; }
+  table.list .amount { width: 110px; font-weight: 600; }
+  table.list tr.total {
+    background: #f6f6f6;
+    border-top: 1.5px solid #111;
+  }
+  table.list tr.total td {
+    font-weight: 700;
+    border-bottom: none;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .net-box {
+    border: 2.5px solid #111;
+    padding: 10px 14px;
+    background: #fafafa;
+  }
+  .net-box .lab {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 8pt;
+    font-weight: 600;
+    color: #555;
+  }
+  .net-box .val {
+    font-size: 22pt;
+    font-weight: 700;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .net-box .ccy { font-size: 12pt; color: #555; font-weight: 500; }
+  .net-box .breakdown {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dotted #999;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+    font-size: 8.5pt;
+  }
+  .net-box .breakdown div:nth-child(odd) { color: #555; }
+  .net-box .breakdown div:nth-child(even) { font-family: 'IBM Plex Mono', monospace; text-align: right; }
+
+  .signatures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+    margin-top: 30px;
+    page-break-inside: avoid;
+  }
+  .signatures .sig {
+    border-top: 1px solid #111;
+    padding-top: 4px;
+    text-align: center;
+    font-size: 8.5pt;
+    color: #555;
+  }
+  .signatures .sig .role {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 7.5pt;
+    color: #888;
+    margin-bottom: 12px;
+  }
+
+  .meta-row {
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: #777;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<header class="head">
+  <div class="employer">
+    <div class="nm">{{ employer.name }}</div>
+    <div class="row">{{ employer.address }}</div>
+    <div class="tax">Adószám: {{ employer.tax_number }}{% if employer.company_registration %} · Cgj.: {{ employer.company_registration }}{% endif %}</div>
+  </div>
+  <div class="doctitle">
+    <div class="label">Bérjegyzék · Bérlap</div>
+    <div class="period">{{ period.label_hu }}</div>
+  </div>
+</header>
+
+<div class="person-grid">
+  <div>
+    <label>Munkavállaló neve</label>
+    <strong>{{ employee.full_name }}</strong>
+  </div>
+  <div>
+    <label>Törzsszám</label>
+    <span class="mono">{{ employee.personnel_number }}</span>
+  </div>
+  <div>
+    <label>Adóazonosító jel</label>
+    <span class="mono">{{ employee.tax_id }}</span>
+  </div>
+  <div>
+    <label>TAJ-szám</label>
+    <span class="mono">{{ employee.taj_formatted }}</span>
+  </div>
+  {% if employee.job_title %}
+  <div>
+    <label>Munkakör</label>
+    <span>{{ employee.job_title }}</span>
+  </div>
+  {% endif %}
+  {% if employee.employment_kind %}
+  <div>
+    <label>Jogviszony</label>
+    <span>{{ employee.employment_kind }}</span>
+  </div>
+  {% endif %}
+  <div>
+    <label>Munkanapok hónapban</label>
+    <span class="mono">{{ period.actual_working_days }} / {{ period.working_days_in_month }}</span>
+  </div>
+  <div>
+    <label>Ledolgozott órák</label>
+    <span class="mono">{{ "%g"|format(period.actual_hours) }}</span>
+  </div>
+</div>
+
+<section>
+  <h2>Jövedelmek</h2>
+  <table class="list">
+    <thead>
+      <tr>
+        <th class="code">Kód</th>
+        <th>Jogcím</th>
+        <th class="qty">Mennyiség</th>
+        <th class="unit-price num">Egységár</th>
+        <th class="amount num">Összeg</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in wage_items %}
+      <tr>
+        <td class="code">{{ item.code }}</td>
+        <td>{{ item.name }}</td>
+        <td class="qty mono">
+          {% if item.quantity %}{{ "%g"|format(item.quantity) }}{% if item.unit %} {{ item.unit }}{% endif %}{% endif %}
+        </td>
+        <td class="unit-price num mono">
+          {% if item.unit_amount %}{{ "{:,.0f}".format(item.unit_amount).replace(",", " ") }} Ft{% endif %}
+        </td>
+        <td class="amount num mono">{{ "{:,.0f}".format(item.amount).replace(",", " ") }} Ft</td>
+      </tr>
+      {% endfor %}
+      <tr class="total">
+        <td colspan="4">Bruttó összesen</td>
+        <td class="amount num mono">{{ "{:,.0f}".format(gross_total).replace(",", " ") }} Ft</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+{% if credits %}
+<section>
+  <h2>Adóalap-csökkentő kedvezmények</h2>
+  <table class="list">
+    <thead>
+      <tr><th>Kedvezmény</th><th class="num">Alap</th><th class="num">Érvényesített</th></tr>
+    </thead>
+    <tbody>
+      {% for c in credits %}
+      <tr>
+        <td>{{ c.name }}{% if c.note %} <span style="color:#888">— {{ c.note }}</span>{% endif %}</td>
+        <td class="num mono">{{ "{:,.0f}".format(c.base_amount).replace(",", " ") }} Ft</td>
+        <td class="num mono">{{ "{:,.0f}".format(c.applied_amount).replace(",", " ") }} Ft</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section>
+  <h2>Adók és járulékok (levont)</h2>
+  <table class="list">
+    <thead>
+      <tr><th>Tétel</th><th class="num">Kulcs</th><th class="num">Alap</th><th class="num">Levont</th></tr>
+    </thead>
+    <tbody>
+      {% for d in deductions %}
+      <tr>
+        <td><strong>{{ d.name }}</strong></td>
+        <td class="num mono">{% if d.rate %}{{ "%g"|format(d.rate * 100) }}%{% endif %}</td>
+        <td class="num mono">{{ "{:,.0f}".format(d.base_amount).replace(",", " ") }} Ft</td>
+        <td class="num mono">{{ "{:,.0f}".format(d.amount).replace(",", " ") }} Ft</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if other_deductions %}
+<section>
+  <h2>Egyéb levonások</h2>
+  <table class="list">
+    <tbody>
+      {% for d in other_deductions %}
+      <tr>
+        <td>{{ d.name }}</td>
+        <td class="amount num mono">{{ "{:,.0f}".format(d.amount).replace(",", " ") }} Ft</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<div class="footer-grid">
+  <section>
+    <h2>Munkáltatói összes teher</h2>
+    <table class="list">
+      <tbody>
+        <tr>
+          <td>Bruttó bérköltség</td>
+          <td class="amount num mono">{{ "{:,.0f}".format(gross_total).replace(",", " ") }} Ft</td>
+        </tr>
+        <tr>
+          <td>Szociális hozzájárulási adó (13%)</td>
+          <td class="amount num mono">{{ "{:,.0f}".format(szocho).replace(",", " ") }} Ft</td>
+        </tr>
+        <tr class="total">
+          <td>Teljes munkáltatói teher</td>
+          <td class="amount num mono">{{ "{:,.0f}".format(gross_total + szocho).replace(",", " ") }} Ft</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="net-box">
+    <div class="lab">Nettó kifizetés</div>
+    <div class="val">{{ "{:,.0f}".format(net_payable).replace(",", " ") }}<span class="ccy"> Ft</span></div>
+    <div class="breakdown">
+      <div>Bruttó</div><div>{{ "{:,.0f}".format(gross_total).replace(",", " ") }} Ft</div>
+      <div>− Levonások</div><div>{{ "{:,.0f}".format(gross_total - net_payable).replace(",", " ") }} Ft</div>
+      {% if payment_date %}
+      <div>Kifizetés napja</div><div>{{ payment_date.strftime("%Y.%m.%d.") }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    <div class="role">Számfejtette</div>
+    {% if payroll_clerk_name %}{{ payroll_clerk_name }}{% endif %}
+  </div>
+  <div class="sig">
+    <div class="role">A munkavállaló átvette / aláírás</div>
+  </div>
+</div>
+
+<div class="meta-row">
+  <span>Generálta: Bérszámfejtő SaaS · v0.1</span>
+  <span>{{ generated_at.strftime("%Y.%m.%d. %H:%M") }}</span>
+</div>
+
+</body>
+</html>

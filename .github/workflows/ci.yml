@@ -1,0 +1,90 @@
+name: CI
+
+# DB-backed integrációs smoke + lint a backendre, és Next.js build a frontendre.
+# A v1.0.9 záró ajánlás nyomán: valódi Postgres ellen futó pytest, hogy a néma
+# 500-ak (ORM↔PG-enum, hiányzó tábla, route-bug) ne csússzanak be git pull után.
+
+on:
+  push:
+    branches: [claude/bernap-source, main]
+  pull_request:
+
+# Egy ref-en az új push megszakítja a még futó, elavult run-t (erőforrás-spórolás).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API — ruff + DB-backed pytest
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: payroll_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGPASSWORD: postgres
+      TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/payroll_test
+      SQL_DISABLE_POOL: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+
+      - name: Install dependencies
+        working-directory: api
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Apply SQL migrations (real schema)
+        run: |
+          for f in $(ls sql/*.sql | sort); do
+            echo "── applying $f"
+            psql "postgresql://postgres:postgres@localhost:5432/payroll_test" \
+              -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
+      - name: Ruff lint
+        working-directory: api
+        run: ruff check src
+
+      - name: Pytest (engine + DB-backed golden-path smoke)
+        working-directory: api
+        run: PYTHONPATH=src python -m pytest tests/ -q
+
+  admin:
+    name: Admin — Next.js build (typecheck)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        working-directory: admin
+        run: npm install --no-audit --no-fund
+
+      - name: Build (next build = tsc + lint)
+        working-directory: admin
+        run: npm run build

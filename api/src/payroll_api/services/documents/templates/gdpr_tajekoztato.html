@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>GDPR adatkezelési tájékoztató — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+.intro-box {
+  background: #eff6ff;
+  border-left: 3pt solid #1d4ed8;
+  padding: 4mm 5mm;
+  margin: 5mm 0;
+  font-size: 9pt;
+  line-height: 1.55;
+}
+.intro-box strong { color: #1e40af; }
+
+.purpose-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.5pt;
+  margin: 3mm 0 4mm 0;
+}
+.purpose-table thead { background: #f4f4f4; }
+.purpose-table th {
+  padding: 2.2mm 2mm;
+  border-bottom: 1.5pt solid #1a1a1a;
+  text-align: left;
+  font-size: 7.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.3pt;
+  color: #444;
+  font-weight: 600;
+}
+.purpose-table td {
+  padding: 2mm 2mm;
+  border-bottom: 1px solid #e5e5e5;
+  vertical-align: top;
+  font-size: 8.5pt;
+  line-height: 1.4;
+}
+
+.rights-list {
+  font-size: 9pt;
+  margin: 3mm 0;
+}
+.rights-list li {
+  margin-bottom: 1.5mm;
+}
+
+.acknowledgment-box {
+  background: #f9f9f9;
+  border: 1.5pt solid #1a1a1a;
+  padding: 4mm 5mm;
+  margin: 6mm 0 4mm 0;
+  font-size: 9pt;
+  line-height: 1.5;
+}
+.acknowledgment-box strong { color: #1a1a1a; }
+
+h2.section {
+  font-size: 10.5pt;
+  margin: 5mm 0 1.5mm 0;
+}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+      {% if ctx.company.contact_email %}
+      · email: {{ ctx.company.contact_email }}
+      {% endif %}
+    </div>
+  </div>
+  <div class="right">GDPR TÁJÉKOZTATÓ</div>
+</div>
+
+<h1 class="doc-title">ADATKEZELÉSI TÁJÉKOZTATÓ</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  Munkavállalói adatok kezeléséről — GDPR 13. cikk és Mt. 9–10. § szerint
+</p>
+
+<div class="intro-box">
+  <strong>Adatkezelő:</strong> {{ ctx.company.name }}
+  {% if ctx.company.address %}({{ ctx.company.address }}){% endif %},
+  adószám: {{ ctx.company.tax_number }}
+  {% if ctx.company.contact_email %}, email: {{ ctx.company.contact_email }}{% endif %}.<br>
+  <strong>Érintett:</strong> {{ ctx.employee.full_name }}, mint munkavállaló.<br><br>
+  Jelen tájékoztató célja, hogy megismerje, milyen személyes adatait kezeljük,
+  miért, milyen jogalapon, meddig, és milyen jogai vannak az adatkezeléssel
+  kapcsolatban — az Európai Unió 2016/679 sz. rendelete (GDPR) 13. cikke és
+  a Munka Törvénykönyve 9–10. §-a alapján.
+</div>
+
+<h2 class="section">1. A kezelt személyes adatok köre</h2>
+
+<p style="font-size: 9pt;">
+  A munkáltató a következő személyes adatait kezeli munkaviszonya keretében:
+  név, születési név, születési hely és idő, anyja neve, lakcíme, adóazonosító
+  jel, TAJ-szám, állampolgárság, családi állapot, eltartott gyermekek adatai
+  (családi kedvezmény miatt), bankszámlaszám, telefonszám és e-mail cím,
+  fizetési és teljesítményadatok, munkaidő-nyilvántartási adatok, szabadság-
+  és táppénz-adatok, képzettség és végzettség.
+</p>
+
+<h2 class="section">2. Az adatkezelés céljai és jogalapjai</h2>
+
+<table class="purpose-table">
+  <thead>
+    <tr>
+      <th style="width: 30%;">Adatkezelés célja</th>
+      <th style="width: 30%;">Jogalap</th>
+      <th style="width: 40%;">Megőrzési idő</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Munkaviszony létesítése, fenntartása, megszüntetése</td>
+      <td>GDPR 6. cikk (1) (b): szerződés teljesítése</td>
+      <td>Munkaviszony megszűnése + 5 év (Mt. 286. §)</td>
+    </tr>
+    <tr>
+      <td>Bér- és járulékszámfejtés, bevallások, adóelőleg</td>
+      <td>GDPR 6. cikk (1) (c): jogi kötelezettség (Szja, Tbj., Szocho)</td>
+      <td>Megszűnés + 8 év (Art. 78. §)</td>
+    </tr>
+    <tr>
+      <td>NAV-bejelentések (2608M, 26T1041)</td>
+      <td>GDPR 6. cikk (1) (c): jogi kötelezettség</td>
+      <td>Megszűnés + 8 év</td>
+    </tr>
+    <tr>
+      <td>Társadalombiztosítási nyilvántartás</td>
+      <td>GDPR 6. cikk (1) (c): Tbj. 5. §</td>
+      <td>Nyugdíjazás + 50 év (1997. évi LXXXI. tv. 99/A. §)</td>
+    </tr>
+    <tr>
+      <td>Munkavédelmi oktatás dokumentálása</td>
+      <td>GDPR 6. cikk (1) (c): Mvt. 55. §</td>
+      <td>Megszűnés + 5 év</td>
+    </tr>
+    <tr>
+      <td>Munkaidő-nyilvántartás (clock-in)</td>
+      <td>GDPR 6. cikk (1) (c): Mt. 134. §</td>
+      <td>Megszűnés + 3 év</td>
+    </tr>
+    <tr>
+      <td>HR-igazolások kiállítása (igénylésre)</td>
+      <td>GDPR 6. cikk (1) (b): szerződés teljesítése</td>
+      <td>Kiállítás + 5 év</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section">3. Az adatok címzettjei</h2>
+
+<p style="font-size: 9pt;">
+  Az Ön személyes adatait <strong>kizárólag</strong> a munkavégzéssel és bér-
+  számfejtéssel összefüggő célból az alábbi címzetteknek továbbítjuk:
+  Nemzeti Adó- és Vámhivatal (NAV) a 2608M és 26T1041 bevallásokon keresztül,
+  Magyar Államkincstár, Pénzügyminisztérium (statisztika), egészségbiztosítási
+  pénztár (NEAK), nyugdíjbiztosítási pénztár, illetve az Ön megrendelésére
+  banki, hatósági, vízum- vagy egyéb igazolás-kiállítás során a megadott
+  címzettnek.
+</p>
+
+<h2 class="section">4. Az érintett (Ön) jogai</h2>
+
+<ul class="rights-list">
+  <li><strong>Hozzáférési jog</strong> (GDPR 15. cikk): tájékoztatást kérhet,
+      milyen adatokat kezelünk Önről.</li>
+  <li><strong>Helyesbítéshez való jog</strong> (GDPR 16. cikk): pontatlan
+      adatait kérheti javítani.</li>
+  <li><strong>Törléshez való jog</strong> (GDPR 17. cikk, "elfeledtetéshez
+      való jog"): ha az adat kezelésére már nincs jogalap.</li>
+  <li><strong>Adatkezelés korlátozásához való jog</strong> (GDPR 18. cikk).</li>
+  <li><strong>Adathordozhatósághoz való jog</strong> (GDPR 20. cikk):
+      adatait géppel olvasható formában kikérheti.</li>
+  <li><strong>Tiltakozási jog</strong> (GDPR 21. cikk).</li>
+  <li><strong>Felügyeleti hatósághoz</strong> fordulás joga: Nemzeti
+      Adatvédelmi és Információszabadság Hatóság (NAIH —
+      <span style="font-family: 'JetBrains Mono', monospace;">www.naih.hu</span>),
+      illetve <strong>bírósághoz</strong> fordulás joga.</li>
+</ul>
+
+<p style="font-size: 9pt;">
+  Jogai gyakorlása érdekében a munkáltató felé az alábbi elérhetőségeken
+  fordulhat:
+  {% if ctx.company.contact_email %}<strong>{{ ctx.company.contact_email }}</strong>{% endif %}
+  {% if ctx.company.contact_phone %} · telefon: <strong>{{ ctx.company.contact_phone }}</strong>{% endif %}.
+</p>
+
+<div class="acknowledgment-box">
+  <strong>Tudomásul vétel:</strong> Aláírásommal igazolom, hogy a fenti
+  adatkezelési tájékoztatót <strong>elolvastam</strong>, annak tartalmát
+  <strong>megértettem</strong>, és tudomásul vettem.
+  Tudomásul veszem, hogy a Mt. 10. § alapján a munkáltató az általam megadott
+  adatokat kezelni jogosult, valamint hogy a kötelező adatszolgáltatás
+  megtagadása esetén a munkaviszony nem létesíthető.
+</div>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (érintett)
+  </div>
+  <div class="sig">
+    munkáltatói képviselő<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  GDPR (EU 2016/679) 13. cikk + Mt. 2012. évi I. tv. 9–10. § szerint
+</div>
+
+</body>
+</html>

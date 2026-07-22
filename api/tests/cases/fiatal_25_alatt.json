@@ -1,0 +1,43 @@
+{
+  "case_id": "fiatal_25_alatt",
+  "engine": "pay_run",
+  "title": "25 év alatti fiatal — Szja 29/F § cap-os adóalap-mentesség",
+  "legal_review_status": "PENDING_EXPERT_SIGNOFF",
+  "notes": [
+    "Teszt cég: Próbacég Logisztika Kft. Dolgozó: Szabó Anna (2003-as szül.,",
+    "így 2026-ban 22 éves) — a 25 év alatti kedvezmény a 2026-os havi cap-ig",
+    "(715 765 Ft) teljes adóalap-mentes. Az életkor-jogosultságot a hívó",
+    "(pay_run_service) értékeli; itt a flag már igazolt jogosultságot jelöl.",
+    "Golden = engine-számolt karakterizáció, bérszakértői jóváhagyásig."
+  ],
+  "company": { "name": "Próbacég Logisztika Kft.", "tax_number": "11111111-2-41" },
+  "employee": { "full_name": "Szabó Anna", "birth_date": "2003-05-14" },
+  "tax_constants_year": 2026,
+  "months": [
+    {
+      "period_year": 2026,
+      "period_month": 3,
+      "workdays_in_month": 21,
+      "worked_days": 21,
+      "personal_credits": { "young_under_25": true },
+      "incomes": [
+        { "code": "0100", "name": "Havi alapbér", "amount": 400000 }
+      ],
+      "expected": {
+        "wage_income": "400000.00",
+        "consolidated_income": "400000.00",
+        "consolidated_tax_base": "400000.00",
+        "family_allowance_used": "0",
+        "family_contribution_credit_used": "0",
+        "young_under_25_credit": "400000.00",
+        "withheld_tax_advance": "0.00",
+        "pension_contribution": "40000.00",
+        "health_insurance_in_kind": "16000.00",
+        "health_insurance_cash": "12000.00",
+        "labor_market_contribution": "6000.00",
+        "szocho": "52000.00",
+        "net_payable": "326000"
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "case_id": "sulyos_fogyatekos",
+  "engine": "pay_run",
+  "title": "Súlyosan fogyatékos személyi kedvezmény — Szja 29/E §",
+  "legal_review_status": "PENDING_EXPERT_SIGNOFF",
+  "notes": [
+    "Teszt cég: Próbacég Logisztika Kft. Dolgozó: Balogh Ilona, súlyosan",
+    "fogyatékos. A 2026-os személyi kedvezmény adóalap-csökkentés = min.bér/3",
+    "= 107 600 Ft/hó (SQL-seed). Golden = engine-számolt karakterizáció."
+  ],
+  "company": { "name": "Próbacég Logisztika Kft.", "tax_number": "11111111-2-41" },
+  "employee": { "full_name": "Balogh Ilona", "birth_date": "1980-09-12" },
+  "tax_constants_year": 2026,
+  "months": [
+    {
+      "period_year": 2026,
+      "period_month": 6,
+      "workdays_in_month": 21,
+      "worked_days": 21,
+      "personal_credits": { "severely_disabled": true },
+      "incomes": [
+        { "code": "0100", "name": "Havi alapbér", "amount": 350000 }
+      ],
+      "expected": {
+        "wage_income": "350000.00",
+        "consolidated_income": "350000.00",
+        "consolidated_tax_base": "350000.00",
+        "severely_disabled_credit": "107600",
+        "newlywed_credit": "0",
+        "total_deductions": "101110.00",
+        "withheld_tax_advance": "36360.00",
+        "pension_contribution": "35000.00",
+        "health_insurance_in_kind": "14000.00",
+        "health_insurance_cash": "10500.00",
+        "labor_market_contribution": "5250.00",
+        "szocho": "45500.00",
+        "net_payable": "248890"
+      }
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Banki átutalási lista — {{ transfer.company_name }} — {{ transfer.label_hu }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 14mm 14mm 14mm;
+    @bottom-right {
+      content: "Bank-átutalási lista · " counter(page) "/" counter(pages);
+      font-family: 'IBM Plex Sans', Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #888;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'IBM Plex Sans', Arial, sans-serif;
+    font-size: 9.5pt;
+    color: #1a1a1a;
+    margin: 0;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 6mm;
+    margin-bottom: 6mm;
+  }
+  .header h1 {
+    font-size: 16pt;
+    margin: 0 0 1mm 0;
+    font-weight: 700;
+  }
+  .header .tax-number {
+    font-size: 8.5pt;
+    color: #666;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .header .meta {
+    text-align: right;
+  }
+  .header .meta .doc-type {
+    font-size: 8pt;
+    letter-spacing: 1.5pt;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+  }
+  .header .meta .period {
+    font-size: 14pt;
+    font-weight: 700;
+    background: #1a1a1a;
+    color: #fff;
+    padding: 1.5mm 4mm;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    margin-bottom: 6mm;
+    padding: 4mm;
+    background: #f4f4f4;
+    border-radius: 1mm;
+  }
+  .info-grid .label {
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+    color: #666;
+    margin-bottom: 0.5mm;
+  }
+  .info-grid .value {
+    font-size: 11pt;
+    font-weight: 600;
+  }
+  .info-grid .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10pt;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+  thead { background: #f4f4f4; }
+  th {
+    padding: 2.5mm 2mm;
+    border-bottom: 1.5pt solid #1a1a1a;
+    text-align: right;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.3pt;
+    color: #444;
+    font-weight: 600;
+  }
+  th.left { text-align: left; }
+  td {
+    padding: 2.2mm 2mm;
+    border-bottom: 1px solid #e5e5e5;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  td.left { text-align: left; }
+  td.idx {
+    color: #888;
+    font-size: 8.5pt;
+    width: 10mm;
+  }
+  td.account {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9pt;
+  }
+  td.name { font-weight: 600; }
+  td.amount {
+    font-weight: 700;
+    font-size: 10pt;
+  }
+  tfoot tr {
+    background: #1a1a1a;
+    color: #fff;
+  }
+  tfoot td {
+    padding: 3.5mm 2mm;
+    font-weight: 700;
+    font-size: 11pt;
+  }
+  tfoot td.left {
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+  }
+
+  .footer-info {
+    margin-top: 8mm;
+    padding-top: 4mm;
+    border-top: 1px solid #e5e5e5;
+    font-size: 8pt;
+    color: #666;
+  }
+  .signature-area {
+    margin-top: 12mm;
+    display: flex;
+    justify-content: space-between;
+  }
+  .signature-area .sig-block {
+    width: 70mm;
+    border-top: 1px solid #1a1a1a;
+    padding-top: 2mm;
+    font-size: 8pt;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div>
+    <h1>{{ transfer.company_name }}</h1>
+    <div class="tax-number">Adószám: {{ transfer.company_tax_number }}</div>
+  </div>
+  <div class="meta">
+    <div class="doc-type">BANKI ÁTUTALÁSI LISTA</div>
+    <div class="period">{{ transfer.label_hu }}</div>
+  </div>
+</header>
+
+<div class="info-grid">
+  <div>
+    <div class="label">Megbízó számlaszám</div>
+    <div class="value mono">{{ transfer.company_bank_account }}</div>
+  </div>
+  <div>
+    <div class="label">Kifizetés napja</div>
+    <div class="value">{{ transfer.payment_date.strftime("%Y. %m. %d.") }}</div>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th class="left">#</th>
+      <th class="left">Kedvezményezett</th>
+      <th class="left">Bankszámlaszám</th>
+      <th>Összeg (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for line in transfer.lines %}
+    <tr>
+      <td class="left idx">{{ loop.index }}</td>
+      <td class="left name">{{ line.full_name }}</td>
+      <td class="left account">{{ line.bank_account_number }}</td>
+      <td class="amount">{{ line.net_payable | money }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td class="left" colspan="3">ÖSSZES ÁTUTALÁSRA ({{ transfer.lines | length }} tétel)</td>
+      <td>{{ transfer.total_amount | money }} Ft</td>
+    </tr>
+  </tfoot>
+</table>
+
+<div class="signature-area">
+  <div class="sig-block">Készítette / pénzügyi vezető</div>
+  <div class="sig-block">Cégszerű aláírás</div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ transfer.payment_date.strftime("%Y.%m.%d.") }} · adatok a pay_run snapshotokból
+</div>
+
+</body>
+</html>

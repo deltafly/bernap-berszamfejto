@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Munkáltatói igazolás — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+      {% if ctx.company.company_registration_number %}
+        · Cégjegyzékszám: {{ ctx.company.company_registration_number }}
+      {% endif %}
+    </div>
+  </div>
+  <div class="right">{{ ctx.document_type.label_hu }}</div>
+</div>
+
+<h1 class="doc-title">MUNKÁLTATÓI IGAZOLÁS</h1>
+
+<p style="text-align: center; margin-bottom: 8mm;">
+  Alulírott <strong>{{ ctx.company.name }}</strong> mint munkáltató igazolja, hogy
+</p>
+
+<div class="data-block">
+  <div class="row">
+    <div class="label">Munkavállaló neve:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div>
+  </div>
+  {% if ctx.employee.birth_name and ctx.employee.birth_name != ctx.employee.full_name %}
+  <div class="row">
+    <div class="label">Születési név:</div>
+    <div class="value">{{ ctx.employee.birth_name }}</div>
+  </div>
+  {% endif %}
+  {% if ctx.employee.birth_place %}
+  <div class="row">
+    <div class="label">Születési hely, idő:</div>
+    <div class="value">
+      {{ ctx.employee.birth_place }}{% if ctx.employee.birth_date %}, {{ ctx.employee.birth_date.strftime("%Y. %m. %d.") }}{% endif %}
+    </div>
+  </div>
+  {% endif %}
+  {% if ctx.employee.mother_name %}
+  <div class="row">
+    <div class="label">Anyja neve:</div>
+    <div class="value">{{ ctx.employee.mother_name }}</div>
+  </div>
+  {% endif %}
+  <div class="row">
+    <div class="label">Adóazonosító jel:</div>
+    <div class="value mono">{{ ctx.employee.tax_id }}</div>
+  </div>
+  <div class="row">
+    <div class="label">TAJ-szám:</div>
+    <div class="value mono">{{ ctx.employee.taj | taj_format }}</div>
+  </div>
+  {% if ctx.employee.address %}
+  <div class="row">
+    <div class="label">Lakcíme:</div>
+    <div class="value">{{ ctx.employee.address }}</div>
+  </div>
+  {% endif %}
+</div>
+
+<p style="text-align: center; margin: 8mm 0 6mm 0;"><strong>cégünknél a következő jogviszonyban áll:</strong></p>
+
+<div class="data-block">
+  <div class="row">
+    <div class="label">Jogviszony típusa:</div>
+    <div class="value">{{ ctx.employment.kind }}</div>
+  </div>
+  {% if ctx.employment.job_title %}
+  <div class="row">
+    <div class="label">Munkakör:</div>
+    <div class="value">{{ ctx.employment.job_title }}</div>
+  </div>
+  {% endif %}
+  {% if ctx.employment.feor_code %}
+  <div class="row">
+    <div class="label">FEOR-kód:</div>
+    <div class="value mono">{{ ctx.employment.feor_code }}</div>
+  </div>
+  {% endif %}
+  <div class="row">
+    <div class="label">Jogviszony kezdete:</div>
+    <div class="value">
+      {% if ctx.employment.start_date %}{{ ctx.employment.start_date.strftime("%Y. %m. %d.") }}{% else %}—{% endif %}
+    </div>
+  </div>
+  <div class="row">
+    <div class="label">Jogviszony időtartama:</div>
+    <div class="value">
+      {% if ctx.employment.is_indefinite %}határozatlan időre{% else %}határozott időre, {{ ctx.employment.end_date.strftime("%Y. %m. %d.") }}-ig{% endif %}
+    </div>
+  </div>
+  {% if ctx.employment.weekly_hours %}
+  <div class="row">
+    <div class="label">Heti munkaidő:</div>
+    <div class="value">{{ ctx.employment.weekly_hours }} óra</div>
+  </div>
+  {% endif %}
+  {% if ctx.employment.agreed_wage %}
+  <div class="row">
+    <div class="label">Bér (bruttó):</div>
+    <div class="value">{{ ctx.employment.agreed_wage | money }} Ft / hó ({{ ctx.employment.income_type }})</div>
+  </div>
+  {% endif %}
+  {% if ctx.employment.workplace %}
+  <div class="row">
+    <div class="label">Munkavégzés helye:</div>
+    <div class="value">{{ ctx.employment.workplace }}</div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="statement-box">
+  <p style="margin: 0;">
+    Igazoljuk továbbá, hogy a munkavállaló jogviszonya <strong>nem áll felmondás
+    alatt</strong>, és a nettó bére banki átutalásban kerül kifizetésre.
+  </p>
+</div>
+
+{% if ctx.extras.purpose %}
+<p class="purpose-text">
+  <strong>Az igazolás célja:</strong> {{ ctx.extras.purpose }}
+</p>
+{% endif %}
+
+<p>
+  Jelen igazolást a munkavállaló kérésére állítottuk ki. Az igazolás
+  felhasználható banki, hatósági vagy egyéb hivatalos eljárásban.
+</p>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {% if ctx.company.representative_name %}
+    {{ ctx.company.representative_name }}<br>
+    {% endif %}
+    {{ ctx.company.representative_title or 'cégszerű aláírás' }}<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }}
+</div>
+
+</body>
+</html>

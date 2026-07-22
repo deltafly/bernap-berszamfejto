@@ -1,0 +1,43 @@
+{
+  "case_id": "nyugdijas_mellekallas",
+  "engine": "pay_run",
+  "title": "Saját jogú nyugdíjas alkalmazott — Tbj. szerint járulék/szocho mentes",
+  "legal_review_status": "PENDING_EXPERT_SIGNOFF",
+  "notes": [
+    "Teszt cég: Próbacég Logisztika Kft. Dolgozó: Nagy Pál nyugdíjas, aki",
+    "munkaviszonyban dolgozik tovább. Tbj. szerint a saját jogú nyugdíjas",
+    "MENTES minden egyéni járulék (nyugdíj, eg.bizt., munkaerőpiaci) ÉS a",
+    "munkáltatói szocho alól. Csak 15% SZJA terheli. employment_kind =",
+    "'nyugdijas_alkalmazott'. Golden = engine-számolt karakterizáció."
+  ],
+  "company": { "name": "Próbacég Logisztika Kft.", "tax_number": "11111111-2-41" },
+  "employee": { "full_name": "Nagy Pál", "birth_date": "1958-02-03" },
+  "tax_constants_year": 2026,
+  "months": [
+    {
+      "period_year": 2026,
+      "period_month": 4,
+      "workdays_in_month": 20,
+      "worked_days": 20,
+      "employment_kind": "nyugdijas_alkalmazott",
+      "incomes": [
+        { "code": "0100", "name": "Havi alapbér (nyugdíjas)", "amount": 300000 }
+      ],
+      "expected": {
+        "wage_income": "300000.00",
+        "consolidated_income": "300000.00",
+        "consolidated_tax_base": "300000.00",
+        "family_allowance_used": "0",
+        "family_contribution_credit_used": "0",
+        "young_under_25_credit": "0",
+        "withheld_tax_advance": "45000.00",
+        "pension_contribution": "0",
+        "health_insurance_in_kind": "0",
+        "health_insurance_cash": "0",
+        "labor_market_contribution": "0",
+        "szocho": "0",
+        "net_payable": "255000"
+      }
+    }
+  ]
+}

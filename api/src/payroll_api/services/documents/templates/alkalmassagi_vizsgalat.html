@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Alkalmassági orvosi vizsgálatra utalás — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+.referral-box { background: #eff6ff; border-left: 3pt solid #1d4ed8; padding: 4mm 5mm; margin: 5mm 0; }
+.referral-box strong { color: #1e40af; }
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">ORVOSI VIZSGÁLATRA UTALÁS</div>
+</div>
+
+<h1 class="doc-title">UTALÁS<br>munkaköri alkalmassági orvosi vizsgálatra</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  33/1998. (VI. 24.) NM rendelet alapján
+</p>
+
+<div class="data-block">
+  <div class="row"><div class="label">Munkavállaló neve:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  {% if ctx.employee.birth_date %}
+  <div class="row"><div class="label">Születési dátum:</div>
+    <div class="value">{{ ctx.employee.birth_date.strftime("%Y. %m. %d.") }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">TAJ-szám:</div>
+    <div class="value mono">{{ ctx.employee.taj | taj_format }}</div></div>
+  {% if ctx.employee.address %}
+  <div class="row"><div class="label">Lakcím:</div>
+    <div class="value">{{ ctx.employee.address }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Munkakör:</div>
+    <div class="value">{{ ctx.employment.job_title or '...' }}</div></div>
+  {% if ctx.employment.feor_code %}
+  <div class="row"><div class="label">FEOR-08 kód:</div>
+    <div class="value mono">{{ ctx.employment.feor_code }}</div></div>
+  {% endif %}
+</div>
+
+<h2 class="section">A vizsgálat típusa</h2>
+
+<table style="width: 100%; font-size: 9.5pt; margin: 3mm 0;">
+  <tr>
+    <td style="padding: 2mm 4mm 2mm 0; width: 8mm;">{% if ctx.extras.exam_type == 'preliminary' %}☒{% else %}☐{% endif %}</td>
+    <td><strong>Előzetes alkalmassági vizsgálat</strong> (új belépő)</td>
+  </tr>
+  <tr>
+    <td style="padding: 2mm 4mm 2mm 0;">{% if ctx.extras.exam_type == 'periodic' %}☒{% else %}☐{% endif %}</td>
+    <td><strong>Időszakos alkalmassági vizsgálat</strong> (rendszeres ellenőrzés)</td>
+  </tr>
+  <tr>
+    <td style="padding: 2mm 4mm 2mm 0;">{% if ctx.extras.exam_type == 'extraordinary' %}☒{% else %}☐{% endif %}</td>
+    <td><strong>Soron kívüli alkalmassági vizsgálat</strong>
+      (egészségi állapotban bekövetkezett változás miatt)</td>
+  </tr>
+  <tr>
+    <td style="padding: 2mm 4mm 2mm 0;">{% if ctx.extras.exam_type == 'final' %}☒{% else %}☐{% endif %}</td>
+    <td><strong>Záró alkalmassági vizsgálat</strong> (jogviszony megszűnése előtt)</td>
+  </tr>
+</table>
+
+<h2 class="section">A munkakör jellege és kockázati tényezői</h2>
+<p>
+  {{ ctx.extras.work_description or '(A munkáltató tölti ki: a munkavégzés helye, körülményei, '
+                                    'fizikai/szellemi terhelés, munkakörnyezeti tényezők.)' }}
+</p>
+
+{% if ctx.extras.risk_factors %}
+<p><strong>Kockázati tényezők:</strong></p>
+<ul style="margin: 2mm 0;">
+  {% for r in ctx.extras.risk_factors %}
+  <li>{{ r }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p><strong>Kockázati tényezők:</strong> a munkáltatói kockázatértékelés szerint
+  (irodai munka esetén nincs különös kockázat).</p>
+{% endif %}
+
+<div class="referral-box">
+  <strong>Kérjük</strong> a foglalkozás-egészségügyi szolgáltató orvosát, hogy
+  a fenti munkakörre vonatkozóan állapítsa meg a munkavállaló
+  <strong>alkalmasságát / korlátozott alkalmasságát / alkalmatlanságát</strong>,
+  és állítsa ki az erről szóló orvosi véleményt
+  (33/1998. NM rendelet 1. sz. melléklet szerint).
+</div>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {% if ctx.company.representative_name %}{{ ctx.company.representative_name }}<br>{% endif %}
+    munkáltató<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+  <div class="sig">
+    munkavédelmi felelős<br>
+    (kiállító)
+  </div>
+</div>
+
+<div style="margin-top: 8mm; padding: 4mm; border: 1.5pt dashed #888; font-size: 8.5pt;">
+  <strong>Foglalkozás-egészségügyi orvos által kitöltendő:</strong><br><br>
+  Az orvosi vélemény eredménye: ☐ alkalmas · ☐ korlátozottan alkalmas · ☐ alkalmatlan<br><br>
+  Korlátozó tényezők (ha vannak): .............................................<br><br>
+  A következő vizsgálat javasolt időpontja: ................................<br><br>
+  Orvos neve, pecsétszáma: ......................................................<br>
+  Aláírás: ........................................   Dátum: ............................<br>
+  P. H.
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  33/1998. (VI. 24.) NM rendelet
+</div>
+</body>
+</html>

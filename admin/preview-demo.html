@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bérszámfejtő — Admin UI Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg-deep:#0a0b0d;--bg-elevated:#131519;--bg-card:#1a1d23;--bg-hover:#222630;
+--border:#2a2e36;--border-strong:#3a3f4a;--tp:#f0f2f5;--ts:#9ba3b1;--tt:#5a6270;--td:#3a3f4a;
+--ac:#ff6b1a;--ach:#ff8438;--success:#10b981;--warning:#f59e0b;--danger:#dc2626;
+--fs:'IBM Plex Sans',-apple-system,sans-serif;--fm:'JetBrains Mono',monospace;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg-deep);color:var(--tp);font-family:var(--fs);font-size:14px;line-height:1.4;padding:24px;
+background-image:radial-gradient(circle at 0% 0%,rgba(255,107,26,0.04) 0%,transparent 30%),radial-gradient(circle at 100% 100%,rgba(74,85,104,0.04) 0%,transparent 40%);}
+.frame{max-width:1400px;margin:0 auto 60px;border:1px solid var(--border);border-radius:12px;overflow:hidden;height:800px;display:flex;background:var(--bg-deep);box-shadow:0 30px 60px rgba(0,0,0,0.5);}
+.frame-label{font-family:var(--fm);font-size:11px;color:#666;letter-spacing:0.1em;text-transform:uppercase;text-align:center;margin:-50px 0 20px;}
+.eyebrow{font-family:var(--fm);font-size:11px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tt);}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;}
+.pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--fm);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;padding:4px 10px;border-radius:4px;border:1px solid var(--border-strong);background:var(--bg-card);}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0.6;}
+.pill-success{color:var(--success);border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.05);}
+.pill-success::before{box-shadow:0 0 8px currentColor;opacity:1;}
+.pill-warning{color:var(--warning);border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.05);}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--success);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:0.4;transform:scale(1);}50%{opacity:1;transform:scale(1.3);box-shadow:0 0 8px currentColor;}}
+.sidebar{width:240px;border-right:1px solid var(--border);background:var(--bg-elevated);display:flex;flex-direction:column;}
+.sidebar-head{padding:20px;border-bottom:1px solid var(--border);}
+.sidebar-head .name{font-weight:600;letter-spacing:-0.01em;}
+.sidebar-head .id{font-family:var(--fm);font-size:11px;color:var(--tt);margin-top:2px;}
+.nav{padding:12px;display:flex;flex-direction:column;gap:4px;flex:1;}
+.nav a{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:6px;color:var(--ts);text-decoration:none;font-size:14px;}
+.nav a.active{background:rgba(255,107,26,0.1);color:var(--ac);border-left:2px solid var(--ac);}
+.nav a.disabled{opacity:0.4;}
+.nav .badge{margin-left:auto;background:rgba(255,107,26,0.15);color:var(--ac);font-family:var(--fm);font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;}
+.nav .soon{margin-left:auto;font-family:var(--fm);font-size:10px;color:var(--td);text-transform:uppercase;}
+.sidebar-foot{padding:12px;border-top:1px solid var(--border);}
+.sidebar-foot button{width:100%;background:transparent;border:none;display:flex;align-items:center;gap:12px;padding:8px 12px;color:var(--ts);font-family:var(--fs);font-size:14px;cursor:pointer;border-radius:6px;text-align:left;}
+.main{flex:1;overflow:auto;padding:24px 32px;}
+.h-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:32px;}
+.h1{font-size:28px;font-weight:700;letter-spacing:-0.02em;}
+.time{font-family:var(--fm);font-size:24px;font-weight:700;font-feature-settings:'tnum';}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px;}
+.kpi{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:20px;position:relative;}
+.kpi-pulse{position:absolute;top:12px;right:12px;}
+.kpi .v{font-family:var(--fm);font-size:30px;font-weight:700;font-feature-settings:'tnum';margin-top:12px;display:flex;align-items:baseline;gap:4px;}
+.kpi .v small{font-size:14px;color:var(--tt);font-family:var(--fs);font-weight:400;}
+.kpi .h{font-family:var(--fm);font-size:11px;color:var(--tt);margin-top:6px;}
+.split{display:grid;grid-template-columns:2fr 1fr;gap:24px;}
+.live-list{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.live-list .head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.live-list .row{padding:12px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);}
+.live-list .row:last-child{border-bottom:none;}
+.live-list .row:hover{background:var(--bg-hover);}
+.live-list .left{display:flex;align-items:center;gap:12px;}
+.live-list .nm{font-weight:500;}
+.live-list .meta{font-size:11px;font-family:var(--fm);color:var(--tt);margin-top:2px;}
+.live-list .right{text-align:right;}
+.live-list .dur{font-family:var(--fm);font-size:14px;font-weight:600;font-feature-settings:'tnum';}
+table{width:100%;border-collapse:collapse;}
+thead th{text-align:left;padding:12px 20px;font-family:var(--fm);font-size:11px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--tt);border-bottom:1px solid var(--border);}
+tbody td{padding:12px 20px;border-bottom:1px solid var(--border);}
+tbody tr:hover{background:var(--bg-hover);}
+tbody tr:last-child td{border-bottom:none;}
+.search-bar{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.search-bar input{background:transparent;border:none;outline:none;flex:1;color:var(--tp);font-family:var(--fs);font-size:14px;}
+.search-bar input::placeholder{color:var(--tt);}
+.btn-primary{background:var(--ac);color:#fff;font-weight:600;border:none;border-radius:8px;padding:8px 16px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+.btn-success{background:var(--success);color:#fff;}
+.btn-ghost{background:transparent;color:var(--tp);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:14px;cursor:pointer;font-weight:600;}
+.btn-ghost:hover{border-color:var(--danger);color:var(--danger);}
+.tor-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:20px;display:flex;align-items:center;gap:24px;}
+.tor-card .info{flex:1;}
+.tor-card .nm{font-weight:600;margin-bottom:4px;}
+.tor-card .dt{font-family:var(--fm);font-size:13px;color:var(--ts);}
+.tor-card .actions{display:flex;gap:8px;}
+.icon{width:16px;height:16px;display:inline-block;background:currentColor;mask-size:contain;mask-repeat:no-repeat;}
+.ico-dash{mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor'><rect x='3' y='3' width='8' height='8' rx='1'/><rect x='13' y='3' width='8' height='8' rx='1'/><rect x='3' y='13' width='8' height='8' rx='1'/><rect x='13' y='13' width='8' height='8' rx='1'/></svg>");}
+.ico-users{mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor'><circle cx='9' cy='7' r='4'/><path d='M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/><circle cx='17' cy='7' r='3'/><path d='M21 21v-2a3 3 0 0 0-3-3'/></svg>");}
+.ico-cal{mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/></svg>");}
+.ico-wallet{mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 7v10a2 2 0 0 0 2 2h16V7H3z'/><circle cx='17' cy='13' r='1'/></svg>");}
+.ico-build{mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><rect x='3' y='3' width='18' height='18'/><path d='M8 8h2M8 12h2M8 16h2M14 8h2M14 12h2M14 16h2'/></svg>");}
+.ico-set{mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/></svg>");}
+.ico-out{mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'/></svg>");}
+.ico-search{mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='11' cy='11' r='8'/><path d='m21 21-4.35-4.35'/></svg>");width:14px;height:14px;}
+.ico-plus{mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M12 5v14M5 12h14'/></svg>");width:14px;height:14px;}
+.ico-clock{mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='12' cy='12' r='10'/><path d='M12 6v6l4 2'/></svg>");width:32px;height:32px;}
+</style>
+</head>
+<body>
+
+<!-- Áttekintés (Dashboard főoldal) -->
+<div class="frame-label" style="margin-top:0">1. Áttekintés / "Ki van bent most?" + KPI-k</div>
+<div class="frame">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="eyebrow" style="margin-bottom:4px">BÉRSZÁMFEJTŐ</div>
+      <div class="name">Demo KKV Kft.</div>
+      <div class="id">tenant: 0000-0001</div>
+    </div>
+    <nav class="nav">
+      <a href="#" class="active"><span class="icon ico-dash"></span> Áttekintés</a>
+      <a href="#"><span class="icon ico-users"></span> Dolgozók</a>
+      <a href="#"><span class="icon ico-cal"></span> Szabadság <span class="badge">3</span></a>
+      <a href="#" class="disabled"><span class="icon ico-wallet"></span> Bérszámfejtés <span class="soon">hamarosan</span></a>
+      <a href="#" class="disabled"><span class="icon ico-build"></span> Cégek <span class="soon">hamarosan</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <button><span class="icon ico-set"></span> Beállítások</button>
+      <button><span class="icon ico-out"></span> Kijelentkezés</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="h-row">
+      <div>
+        <div class="eyebrow" style="margin-bottom:4px">SZOMBAT, MÁJUS 9.</div>
+        <div class="h1">Áttekintés</div>
+      </div>
+      <div class="time">14:23</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><span class="kpi-pulse pulse"></span><div class="eyebrow">MOST BENT</div><div class="v" style="color:var(--success)">12<small>fő</small></div></div>
+      <div class="kpi"><div class="eyebrow">JÓVÁHAGYÁSRA VÁR</div><div class="v" style="color:var(--warning)">3<small>kérvény</small></div></div>
+      <div class="kpi"><div class="eyebrow">MAI BÉLYEGZÉSEK</div><div class="v">47<small></small></div><div class="h">Ma 06:00 óta</div></div>
+      <div class="kpi"><div class="eyebrow">HIÁNYZÓ KICSEKKOLÁS</div><div class="v" style="color:var(--warning)">2<small>dolgozó</small></div><div class="h">Tegnap esti</div></div>
+    </div>
+
+    <div class="split">
+      <div class="live-list">
+        <div class="head">
+          <div style="display:flex;align-items:center;gap:8px"><span class="pulse"></span><span style="font-weight:600">Ki van bent most?</span><span style="color:var(--tt);font-size:13px">12 fő</span></div>
+          <span class="eyebrow">REAL-TIME</span>
+        </div>
+        <div class="row">
+          <div class="left"><span class="pulse"></span><div><div class="nm">Kovács József</div><div class="meta">becsekkolt: 07:42</div></div></div>
+          <div class="right"><div class="dur">6ó 41p</div><div class="eyebrow" style="color:var(--success)">BENT</div></div>
+        </div>
+        <div class="row">
+          <div class="left"><span class="pulse"></span><div><div class="nm">Nagy Erzsébet</div><div class="meta">becsekkolt: 08:01</div></div></div>
+          <div class="right"><div class="dur">6ó 22p</div><div class="eyebrow" style="color:var(--success)">BENT</div></div>
+        </div>
+        <div class="row">
+          <div class="left"><span class="pulse"></span><div><div class="nm">Szabó Péter</div><div class="meta">becsekkolt: 08:15</div></div></div>
+          <div class="right"><div class="dur">6ó 8p</div><div class="eyebrow" style="color:var(--success)">BENT</div></div>
+        </div>
+        <div class="row">
+          <div class="left"><span class="pulse"></span><div><div class="nm">Tóth Anna</div><div class="meta">becsekkolt: 13:02 · ebéd után</div></div></div>
+          <div class="right"><div class="dur">1ó 21p</div><div class="eyebrow" style="color:var(--success)">BENT</div></div>
+        </div>
+        <div class="row">
+          <div class="left"><span class="pulse"></span><div><div class="nm">Horváth László</div><div class="meta">becsekkolt: 13:18</div></div></div>
+          <div class="right"><div class="dur">1ó 5p</div><div class="eyebrow" style="color:var(--success)">BENT</div></div>
+        </div>
+      </div>
+      <div class="live-list">
+        <div class="head"><span style="font-weight:600">Szabadság-kérvények</span><span class="eyebrow">3 VÁRAKOZIK</span></div>
+        <div class="row" style="display:block;padding:14px 20px">
+          <div style="font-weight:500;font-size:13px;margin-bottom:4px">Kovács József</div>
+          <div style="font-family:var(--fm);font-size:12px;color:var(--tt)">2026.05.20 → 2026.05.27 · 6 munkanap</div>
+        </div>
+        <div class="row" style="display:block;padding:14px 20px">
+          <div style="font-weight:500;font-size:13px;margin-bottom:4px">Tóth Anna</div>
+          <div style="font-family:var(--fm);font-size:12px;color:var(--tt)">2026.06.01 → 2026.06.05 · 5 munkanap</div>
+        </div>
+        <div class="row" style="display:block;padding:14px 20px">
+          <div style="font-weight:500;font-size:13px;margin-bottom:4px">Szabó Péter</div>
+          <div style="font-family:var(--fm);font-size:12px;color:var(--tt)">2026.07.15 → 2026.07.16 · 2 munkanap</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dolgozók lista -->
+<div class="frame-label">2. Dolgozók — táblázat</div>
+<div class="frame">
+  <aside class="sidebar">
+    <div class="sidebar-head"><div class="eyebrow" style="margin-bottom:4px">BÉRSZÁMFEJTŐ</div><div class="name">Demo KKV Kft.</div><div class="id">tenant: 0000-0001</div></div>
+    <nav class="nav">
+      <a href="#"><span class="icon ico-dash"></span> Áttekintés</a>
+      <a href="#" class="active"><span class="icon ico-users"></span> Dolgozók</a>
+      <a href="#"><span class="icon ico-cal"></span> Szabadság <span class="badge">3</span></a>
+      <a href="#" class="disabled"><span class="icon ico-wallet"></span> Bérszámfejtés <span class="soon">hamarosan</span></a>
+      <a href="#" class="disabled"><span class="icon ico-build"></span> Cégek <span class="soon">hamarosan</span></a>
+    </nav>
+    <div class="sidebar-foot"><button><span class="icon ico-set"></span> Beállítások</button><button><span class="icon ico-out"></span> Kijelentkezés</button></div>
+  </aside>
+  <div class="main">
+    <div class="h-row">
+      <div><div class="eyebrow" style="margin-bottom:4px">DOLGOZÓK</div><div class="h1">28 dolgozó</div></div>
+      <button class="btn-primary"><span class="icon ico-plus"></span> Új dolgozó</button>
+    </div>
+    <div class="search-bar"><span class="icon ico-search" style="color:var(--tt)"></span><input placeholder="Keresés név, törzsszám, email szerint..."><span class="eyebrow">⌘K</span></div>
+    <div class="card" style="overflow:hidden">
+      <table>
+        <thead><tr><th>Név</th><th>Törzsszám</th><th>Email</th><th>Telefon</th><th>Státusz</th><th>Felvéve</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:500"><span style="color:var(--ac)">Kovács József</span></td><td style="font-family:var(--fm);color:var(--ts)">0001</td><td style="color:var(--ts)">kovacs.jozsef@example.hu</td><td style="font-family:var(--fm);color:var(--ts)">+36301234567</td><td><span class="pill pill-success">Aktív</span></td><td style="font-family:var(--fm);font-size:12px;color:var(--tt)">2024.01.01</td></tr>
+          <tr><td style="font-weight:500">Nagy Erzsébet</td><td style="font-family:var(--fm);color:var(--ts)">0002</td><td style="color:var(--ts)">nagy.e@example.hu</td><td style="font-family:var(--fm);color:var(--ts)">+36309876543</td><td><span class="pill pill-success">Aktív</span></td><td style="font-family:var(--fm);font-size:12px;color:var(--tt)">2024.03.15</td></tr>
+          <tr><td style="font-weight:500">Szabó Péter</td><td style="font-family:var(--fm);color:var(--ts)">0003</td><td style="color:var(--ts)">szabo.p@example.hu</td><td style="font-family:var(--fm);color:var(--ts)">+36205551234</td><td><span class="pill pill-success">Aktív</span></td><td style="font-family:var(--fm);font-size:12px;color:var(--tt)">2024.06.01</td></tr>
+          <tr><td style="font-weight:500">Tóth Anna</td><td style="font-family:var(--fm);color:var(--ts)">0004</td><td style="color:var(--ts)">toth.a@example.hu</td><td style="font-family:var(--fm);color:var(--ts)">—</td><td><span class="pill pill-success">Aktív</span></td><td style="font-family:var(--fm);font-size:12px;color:var(--tt)">2024.09.10</td></tr>
+          <tr><td style="font-weight:500">Horváth László</td><td style="font-family:var(--fm);color:var(--ts)">0005</td><td style="color:var(--ts)">horvath.l@example.hu</td><td style="font-family:var(--fm);color:var(--ts)">+36702223344</td><td><span class="pill pill-success">Aktív</span></td><td style="font-family:var(--fm);font-size:12px;color:var(--tt)">2025.02.20</td></tr>
+          <tr><td style="font-weight:500;color:var(--tt)">Varga Zsuzsa</td><td style="font-family:var(--fm);color:var(--tt)">0006</td><td style="color:var(--tt)">varga.zs@example.hu</td><td style="font-family:var(--fm);color:var(--tt)">+36308887766</td><td><span class="pill" style="color:var(--tt)">Inaktív</span></td><td style="font-family:var(--fm);font-size:12px;color:var(--tt)">2023.04.10</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Szabadság jóváhagyás -->
+<div class="frame-label">3. Szabadság-jóváhagyási inbox</div>
+<div class="frame">
+  <aside class="sidebar">
+    <div class="sidebar-head"><div class="eyebrow" style="margin-bottom:4px">BÉRSZÁMFEJTŐ</div><div class="name">Demo KKV Kft.</div><div class="id">tenant: 0000-0001</div></div>
+    <nav class="nav">
+      <a href="#"><span class="icon ico-dash"></span> Áttekintés</a>
+      <a href="#"><span class="icon ico-users"></span> Dolgozók</a>
+      <a href="#" class="active"><span class="icon ico-cal"></span> Szabadság <span class="badge">3</span></a>
+      <a href="#" class="disabled"><span class="icon ico-wallet"></span> Bérszámfejtés <span class="soon">hamarosan</span></a>
+      <a href="#" class="disabled"><span class="icon ico-build"></span> Cégek <span class="soon">hamarosan</span></a>
+    </nav>
+    <div class="sidebar-foot"><button><span class="icon ico-set"></span> Beállítások</button><button><span class="icon ico-out"></span> Kijelentkezés</button></div>
+  </aside>
+  <div class="main">
+    <div class="h-row">
+      <div><div class="eyebrow" style="margin-bottom:4px">JÓVÁHAGYÁSI INBOX</div><div class="h1">Szabadság-kérvények</div></div>
+      <span class="pill pill-warning">3 VÁRAKOZIK</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="tor-card">
+        <div class="info">
+          <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:4px"><div class="nm">Kovács József</div><span class="eyebrow">6 MUNKANAP</span></div>
+          <div class="dt">2026.05.20 → 2026.05.27</div>
+          <div style="font-size:13px;color:var(--ts);margin-top:8px;font-style:italic">„Apósommal megyünk Tihanyba pihenni."</div>
+        </div>
+        <div class="actions">
+          <button class="btn-ghost">Elutasítás</button>
+          <button class="btn-primary btn-success">Jóváhagyás</button>
+        </div>
+      </div>
+      <div class="tor-card">
+        <div class="info">
+          <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:4px"><div class="nm">Tóth Anna</div><span class="eyebrow">5 MUNKANAP</span></div>
+          <div class="dt">2026.06.01 → 2026.06.05</div>
+        </div>
+        <div class="actions">
+          <button class="btn-ghost">Elutasítás</button>
+          <button class="btn-primary btn-success">Jóváhagyás</button>
+        </div>
+      </div>
+      <div class="tor-card">
+        <div class="info">
+          <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:4px"><div class="nm">Szabó Péter</div><span class="eyebrow">2 MUNKANAP</span></div>
+          <div class="dt">2026.07.15 → 2026.07.16</div>
+        </div>
+        <div class="actions">
+          <button class="btn-ghost">Elutasítás</button>
+          <button class="btn-primary btn-success">Jóváhagyás</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

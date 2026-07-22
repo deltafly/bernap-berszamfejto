@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Bérelőleg-igénylés — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+.amount-box {
+  background: #ecfeff;
+  border: 2pt solid #0e7490;
+  padding: 5mm 6mm;
+  margin: 6mm 0;
+  text-align: center;
+}
+.amount-box .label {
+  font-size: 8.5pt;
+  text-transform: uppercase;
+  letter-spacing: 1.5pt;
+  color: #155e75;
+  margin-bottom: 2mm;
+}
+.amount-box .value {
+  font-size: 22pt;
+  font-weight: 700;
+  color: #155e75;
+  letter-spacing: -0.3pt;
+}
+.amount-box .words {
+  font-size: 9pt;
+  color: #555;
+  font-style: italic;
+  margin-top: 2mm;
+}
+
+.repayment-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin: 4mm 0;
+}
+.repayment-table th {
+  background: #f4f4f4;
+  padding: 2.5mm 2mm;
+  border-bottom: 1.5pt solid #1a1a1a;
+  text-align: right;
+  font-size: 7.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.3pt;
+  color: #444;
+  font-weight: 600;
+}
+.repayment-table th.left { text-align: left; }
+.repayment-table td {
+  padding: 2.2mm 2mm;
+  border-bottom: 1px solid #e5e5e5;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.repayment-table td.left { text-align: left; }
+.repayment-table tfoot td {
+  background: #1a1a1a;
+  color: #fff;
+  font-weight: 700;
+  padding: 3mm 2mm;
+  font-size: 10pt;
+  border-bottom: none;
+}
+
+.acknowledgement {
+  background: #fef3c7;
+  border-left: 3pt solid #d97706;
+  padding: 4mm 5mm;
+  margin: 5mm 0;
+  font-size: 9pt;
+  line-height: 1.6;
+}
+.acknowledgement strong { color: #92400e; }
+
+.approval-block {
+  border: 1px solid #1a1a1a;
+  padding: 4mm 5mm;
+  margin: 6mm 0 0 0;
+  font-size: 9pt;
+  background: #f9f9f9;
+}
+.approval-block h3 {
+  margin: 0 0 3mm 0;
+  font-size: 10pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">BÉRELŐLEG-IGÉNYLÉS</div>
+</div>
+
+<h1 class="doc-title">BÉRELŐLEG-IGÉNYLÉS</h1>
+
+<div class="data-block">
+  <div class="row">
+    <div class="label">Igénylő neve:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div>
+  </div>
+  {% if ctx.employee.personnel_number %}
+  <div class="row">
+    <div class="label">Törzsszám:</div>
+    <div class="value mono">{{ ctx.employee.personnel_number }}</div>
+  </div>
+  {% endif %}
+  <div class="row">
+    <div class="label">Adóazonosító:</div>
+    <div class="value mono">{{ ctx.employee.tax_id }}</div>
+  </div>
+  <div class="row">
+    <div class="label">Jogviszony:</div>
+    <div class="value">{{ ctx.employment.kind }}</div>
+  </div>
+  {% if ctx.employment.agreed_wage %}
+  <div class="row">
+    <div class="label">Havi bruttó bér:</div>
+    <div class="value">{{ ctx.employment.agreed_wage | money }} Ft</div>
+  </div>
+  {% endif %}
+</div>
+
+<p>
+  Alulírott <strong>{{ ctx.employee.full_name }}</strong> kérem, hogy a
+  <strong>{{ ctx.company.name }}</strong> mint munkáltató részemre az alábbi
+  összegben bérelőleget biztosítson:
+</p>
+
+<div class="amount-box">
+  <div class="label">Igényelt bérelőleg</div>
+  <div class="value">{{ ctx.extras.requested_amount | money }} Ft</div>
+  {% if ctx.extras.requested_amount_in_words %}
+  <div class="words">azaz {{ ctx.extras.requested_amount_in_words }} forint</div>
+  {% endif %}
+</div>
+
+{% if ctx.extras.purpose %}
+<h2 class="section">A bérelőleg felhasználásának célja</h2>
+<p>{{ ctx.extras.purpose }}</p>
+{% endif %}
+
+<h2 class="section">Visszafizetési ütemterv</h2>
+
+<p>
+  A bérelőleget az alábbi ütemezésben kérem a havi nettó béremből
+  levonni (Mt. 161. § (3) bek.):
+</p>
+
+{% if ctx.extras.repayment_schedule %}
+<table class="repayment-table">
+  <thead>
+    <tr>
+      <th class="left">Részlet sorszáma</th>
+      <th class="left">Időszak</th>
+      <th>Levonás (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in ctx.extras.repayment_schedule %}
+    <tr>
+      <td class="left">{{ loop.index }}.</td>
+      <td class="left">{{ r.period }}</td>
+      <td>{{ r.amount | money }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td class="left" colspan="2">ÖSSZES VISSZAFIZETÉS ({{ ctx.extras.repayment_schedule | length }} részlet)</td>
+      <td>{{ ctx.extras.requested_amount | money }} Ft</td>
+    </tr>
+  </tfoot>
+</table>
+{% else %}
+<p style="color: #888;">
+  <em>(A visszafizetési ütemezést a HR-osztállyal egyeztetve kerül megállapításra.)</em>
+</p>
+{% endif %}
+
+<div class="acknowledgement">
+  <strong>Tudomásul veszem, hogy:</strong>
+  <ul style="margin: 2mm 0 0 0; padding-left: 5mm;">
+    <li>A bérelőleg nem munkabér-előleg, hanem visszafizetendő tartozás (kölcsön).</li>
+    <li>A levonás a havi nettó bérből történik (Mt. 161. § (3) bek.).</li>
+    <li>A nettó bérből levonható összegek együttes felső határa <strong>50%</strong>
+        (Mt. 161. § (2) bek.).</li>
+    <li>A jogviszony megszűnése esetén a fennmaradó tartozás teljes összegben
+        a végkifizetésből levonásra kerül; ha az nem fedezi, a különbözetet
+        haladéktalanul vissza kell fizetnem.</li>
+    <li>A bérelőleg <strong>kamatmentes</strong> munkáltatói előleg.</li>
+  </ul>
+</div>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (igénylő)
+  </div>
+</div>
+
+<div class="approval-block">
+  <h3>Munkáltatói jóváhagyás</h3>
+  <table style="width: 100%; font-size: 9pt;">
+    <tr>
+      <td style="width: 50%; padding: 2mm 0;">
+        ☐ Jóváhagyva: <span class="mono">..................... Ft</span>
+      </td>
+      <td style="width: 50%; padding: 2mm 0;">
+        ☐ Részben jóváhagyva: <span class="mono">..................... Ft</span>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2" style="padding: 2mm 0;">
+        ☐ Elutasítva, indok: ................................................................
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 4mm 0 1mm 0;">Kifizetés napja: ............................</td>
+      <td style="padding: 4mm 0 1mm 0; text-align: right;">Aláírás (HR / pénzügy):</td>
+    </tr>
+    <tr>
+      <td colspan="2" style="text-align: right; padding-top: 6mm; border-top: 1px solid #1a1a1a;">
+        <span style="font-size: 7.5pt; color: #888;">P. H.</span>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Mt. 2012. évi I. tv. 161. § szerinti levonási keret
+</div>
+
+</body>
+</html>

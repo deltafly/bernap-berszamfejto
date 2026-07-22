@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Jövedelemigazolás — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">{{ ctx.document_type.label_hu }}</div>
+</div>
+
+<h1 class="doc-title">JÖVEDELEMIGAZOLÁS</h1>
+
+<p style="text-align: center; margin-bottom: 6mm;">
+  <strong>{{ ctx.company.name }}</strong> mint munkáltató igazolja, hogy
+</p>
+
+<div class="data-block">
+  <div class="row">
+    <div class="label">Munkavállaló neve:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div>
+  </div>
+  <div class="row">
+    <div class="label">Adóazonosító jel:</div>
+    <div class="value mono">{{ ctx.employee.tax_id }}</div>
+  </div>
+  <div class="row">
+    <div class="label">TAJ-szám:</div>
+    <div class="value mono">{{ ctx.employee.taj | taj_format }}</div>
+  </div>
+  {% if ctx.employee.address %}
+  <div class="row">
+    <div class="label">Lakcíme:</div>
+    <div class="value">{{ ctx.employee.address }}</div>
+  </div>
+  {% endif %}
+  <div class="row">
+    <div class="label">Jogviszonya kezdete:</div>
+    <div class="value">
+      {% if ctx.employment.start_date %}{{ ctx.employment.start_date.strftime("%Y. %m. %d.") }}{% endif %}
+    </div>
+  </div>
+  <div class="row">
+    <div class="label">Jogviszony típusa:</div>
+    <div class="value">{{ ctx.employment.kind }}</div>
+  </div>
+</div>
+
+<p style="margin: 6mm 0 3mm 0;"><strong>cégünknél az alábbi havi bruttó és nettó jövedelmet érte el az utóbbi hónapokban:</strong></p>
+
+{% if ctx.pay_history %}
+<table class="pay-history">
+  <thead>
+    <tr>
+      <th class="left">Időszak</th>
+      <th>Bruttó (Ft)</th>
+      <th>Nettó kifizetésre (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in ctx.pay_history %}
+    <tr>
+      <td class="left">{{ p.label_hu }}</td>
+      <td>{{ p.gross_total | money }}</td>
+      <td><strong>{{ p.net_payable | money }}</strong></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td class="left">ÖSSZESEN ({{ ctx.pay_history | length }} hónap)</td>
+      <td>{{ ctx.total_pay_history_gross | money }}</td>
+      <td>{{ ctx.total_pay_history_net | money }}</td>
+    </tr>
+  </tfoot>
+</table>
+
+<div class="statement-box">
+  <p style="margin: 0;">
+    <strong>Átlag havi nettó jövedelem ({{ ctx.pay_history | length }} hónap alapján):</strong>
+    {{ ctx.avg_monthly_net | money }} Ft
+  </p>
+</div>
+{% else %}
+<p style="color: #888;">A megjelölt időszakban nem volt számfejtés.</p>
+{% endif %}
+
+{% if ctx.extras.purpose %}
+<p class="purpose-text">
+  <strong>Az igazolás célja:</strong> {{ ctx.extras.purpose }}
+</p>
+{% endif %}
+
+<p>
+  Igazoljuk továbbá, hogy a munkavállaló jogviszonya <strong>nem áll felmondás
+  alatt</strong>, az adóelőleg- és járulékkötelezettségek mindenkor jogszerűen
+  levonásra és befizetésre kerültek.
+</p>
+
+<p>
+  Jelen igazolást a munkavállaló kérésére állítottuk ki, banki hitelkérelem
+  vagy más hivatalos eljárás céljára.
+</p>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {% if ctx.company.representative_name %}
+    {{ ctx.company.representative_name }}<br>
+    {% endif %}
+    {{ ctx.company.representative_title or 'cégszerű aláírás' }}<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  forrás: pay_run snapshotok
+</div>
+
+</body>
+</html>

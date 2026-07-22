@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Munkavédelmi oktatás — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+.training-box {
+  background: #fef3c7;
+  border-left: 3pt solid #d97706;
+  padding: 4mm 5mm;
+  margin: 5mm 0;
+  font-size: 9pt;
+  line-height: 1.55;
+}
+.training-box strong { color: #92400e; }
+
+.topic-list {
+  background: #f9f9f9;
+  border: 1px solid #ccc;
+  padding: 4mm 5mm 2mm 8mm;
+  margin: 4mm 0;
+  font-size: 9pt;
+}
+.topic-list ol {
+  margin: 0;
+  padding-left: 0;
+}
+.topic-list li {
+  margin-bottom: 1.5mm;
+}
+
+.checkbox-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin: 4mm 0;
+}
+.checkbox-table td {
+  padding: 2.5mm 3mm;
+  border-bottom: 1px solid #e5e5e5;
+  vertical-align: top;
+}
+.checkbox-table td.left { width: 70%; }
+.checkbox-table td.right { text-align: center; width: 15%; }
+
+.confirmation {
+  background: #f0fdf4;
+  border-left: 3pt solid #166534;
+  padding: 4mm 5mm;
+  margin: 5mm 0;
+  font-size: 9.5pt;
+  line-height: 1.55;
+}
+.confirmation strong { color: #14532d; }
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">MUNKAVÉDELMI OKTATÁS</div>
+</div>
+
+<h1 class="doc-title">MUNKAVÉDELMI OKTATÁSI JEGYZŐKÖNYV</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  1993. évi XCIII. tv. (Mvt.) 55. § és 5/1993. (XII. 26.) MüM rendelet szerint
+</p>
+
+<div class="data-block">
+  <div class="row"><div class="label">Munkavállaló neve:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  {% if ctx.employee.personnel_number %}
+  <div class="row"><div class="label">Törzsszám:</div>
+    <div class="value mono">{{ ctx.employee.personnel_number }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Munkakör:</div>
+    <div class="value">{{ ctx.employment.job_title or '(nem rögzített)' }}</div></div>
+  {% if ctx.employment.feor_code %}
+  <div class="row"><div class="label">FEOR-08 kód:</div>
+    <div class="value mono">{{ ctx.employment.feor_code }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Oktatás típusa:</div>
+    <div class="value">
+      <strong>{{ ctx.extras.training_type or 'Időszakos (évenkénti) munkavédelmi oktatás' }}</strong>
+    </div>
+  </div>
+  <div class="row"><div class="label">Oktatás napja:</div>
+    <div class="value"><strong>{{ ctx.extras.training_date or ctx.issue_date_hu }}</strong></div></div>
+  <div class="row"><div class="label">Oktatás helyszíne:</div>
+    <div class="value">{{ ctx.extras.training_location or ctx.company.address }}</div></div>
+  <div class="row"><div class="label">Oktatás tartama:</div>
+    <div class="value">{{ ctx.extras.training_duration_minutes or 60 }} perc</div></div>
+  {% if ctx.extras.trainer_name %}
+  <div class="row"><div class="label">Oktató neve:</div>
+    <div class="value">{{ ctx.extras.trainer_name }}</div></div>
+  <div class="row"><div class="label">Oktató képesítése:</div>
+    <div class="value">{{ ctx.extras.trainer_qualification or 'munkavédelmi szakember' }}</div></div>
+  {% endif %}
+</div>
+
+<div class="training-box">
+  <strong>Az oktatás célja:</strong>
+  A munkavállaló megismertetése a munkakörével összefüggő munkavédelmi
+  szabályokkal, a munkahelyen előforduló veszélyforrásokkal, és a balesetek,
+  egészségkárosodás megelőzésének módjaival.
+</div>
+
+<h2 class="section">Az oktatás tematikája</h2>
+
+<div class="topic-list">
+  <ol>
+    <li>A munkáltató és a munkavállaló munkavédelmi jogai és kötelezettségei (Mvt. 54–60. §)</li>
+    <li>A munkahelyre vonatkozó belső munkavédelmi szabályzat (MVSZ)</li>
+    <li>A munkakörrel kapcsolatos jellemző veszélyforrások és kockázat-értékelés</li>
+    <li>Az egyéni védőeszközök használati rendje (Evt. 17. §)</li>
+    <li>Az elsősegélynyújtás alapjai és helye (mentődoboz)</li>
+    <li>Tűzvédelmi előírások és a tűzriadó-terv</li>
+    <li>Baleset bekövetkezése esetén követendő eljárás (bejelentés, jegyzőkönyv)</li>
+    <li>Veszélyes anyagok és gépek kezelési rendje</li>
+    <li>A pszichoszociális kockázatok kezelése (zaklatás, stressz)</li>
+    {% if ctx.extras.additional_topics %}
+    {% for topic in ctx.extras.additional_topics %}
+    <li>{{ topic }}</li>
+    {% endfor %}
+    {% endif %}
+  </ol>
+</div>
+
+<h2 class="section">Az oktatott munkavállaló tudás-ellenőrzése</h2>
+
+<table class="checkbox-table">
+  <tr>
+    <td class="left">Az oktatáson elhangzottakat <strong>megértettem</strong></td>
+    <td class="right">☐ igen ☐ részben</td>
+  </tr>
+  <tr>
+    <td class="left">A munkakörömhöz kapcsolódó <strong>veszélyforrásokat ismerem</strong></td>
+    <td class="right">☐ igen ☐ részben</td>
+  </tr>
+  <tr>
+    <td class="left">Az <strong>egyéni védőeszközöket</strong> hogyan használjam, ismertem</td>
+    <td class="right">☐ igen ☐ részben</td>
+  </tr>
+  <tr>
+    <td class="left">Az <strong>elsősegélynyújtás</strong> helyét, eszközeit ismerem</td>
+    <td class="right">☐ igen ☐ részben</td>
+  </tr>
+  <tr>
+    <td class="left">A <strong>tűzriadó-terv</strong> rendjét ismerem</td>
+    <td class="right">☐ igen ☐ részben</td>
+  </tr>
+  <tr>
+    <td class="left">A baleset bekövetkezése esetén követendő <strong>eljárást</strong> ismerem</td>
+    <td class="right">☐ igen ☐ részben</td>
+  </tr>
+</table>
+
+<div class="confirmation">
+  <strong>Munkavállalói nyilatkozat:</strong> Aláírásommal igazolom, hogy a fenti
+  tematika szerinti munkavédelmi oktatáson <strong>részt vettem</strong>, az
+  elhangzottakat megértettem, az ezzel kapcsolatos kérdéseimre kielégítő választ
+  kaptam, és <strong>vállalom</strong> a munkavédelmi szabályok betartását.
+</div>
+
+<p style="font-size: 9pt; color: #555; margin: 4mm 0;">
+  A következő időszakos oktatás esedékességének időpontja:
+  <strong>{{ ctx.extras.next_training_due or 'a tárgyévtől számított 1 év múlva' }}</strong>.
+</p>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (oktatott)
+  </div>
+  <div class="sig">
+    {{ ctx.extras.trainer_name or 'munkavédelmi felelős' }}<br>
+    oktató<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Mvt. 1993. évi XCIII. tv. 55. § szerint · A jegyzőkönyvet 5 évig meg kell őrizni
+</div>
+
+</body>
+</html>

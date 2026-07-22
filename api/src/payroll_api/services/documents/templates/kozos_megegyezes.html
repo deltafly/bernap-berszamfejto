@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Közös megegyezéses jogviszony-megszüntetés — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+.parties { margin: 6mm 0; font-size: 9.5pt; line-height: 1.6; }
+.parties .party { margin-bottom: 4mm; }
+.parties .party-label {
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.5pt;
+  font-size: 8.5pt; color: #555; margin-bottom: 1mm;
+}
+.parties .party-data {
+  padding-left: 4mm; border-left: 2pt solid #1a1a1a;
+}
+
+.agreement-points { margin: 4mm 0; }
+.agreement-points li { margin-bottom: 2mm; }
+
+.severance-box {
+  background: #ecfdf5; border: 2pt solid #047857;
+  padding: 5mm 6mm; margin: 5mm 0; text-align: center;
+}
+.severance-box .label {
+  font-size: 8.5pt; text-transform: uppercase; letter-spacing: 1pt;
+  color: #064e3b; margin-bottom: 2mm;
+}
+.severance-box .value {
+  font-size: 18pt; font-weight: 700; color: #064e3b;
+}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">KÖZÖS MEGEGYEZÉS</div>
+</div>
+
+<h1 class="doc-title">MEGÁLLAPODÁS<br>a munkaviszony közös megegyezéses megszüntetéséről</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  Mt. (2012. évi I. tv.) 64. § (1) bek. a) pont alapján
+</p>
+
+<div class="parties">
+  <div class="party">
+    <div class="party-label">Munkáltató</div>
+    <div class="party-data">
+      <strong>{{ ctx.company.name }}</strong>
+      {% if ctx.company.address %}<br>{{ ctx.company.address }}{% endif %}
+      <br>adószám: <span class="mono">{{ ctx.company.tax_number }}</span>
+      {% if ctx.company.representative_name %}
+      <br>képviseli: {{ ctx.company.representative_name }} ({{ ctx.company.representative_title }})
+      {% endif %}
+    </div>
+  </div>
+  <div class="party">
+    <div class="party-label">Munkavállaló</div>
+    <div class="party-data">
+      <strong>{{ ctx.employee.full_name }}</strong>
+      {% if ctx.employee.address %}<br>lakcím: {{ ctx.employee.address }}{% endif %}
+      <br>adóazonosító: <span class="mono">{{ ctx.employee.tax_id }}</span>
+      {% if ctx.employee.personnel_number %}
+      <br>törzsszám: <span class="mono">{{ ctx.employee.personnel_number }}</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<p style="text-align: center; margin: 4mm 0;">
+  között az alulírott napon és helyen az alábbi feltételekkel:
+</p>
+
+<h2 class="section">1. § A megállapodás tárgya</h2>
+<p>
+  A felek a köztük {% if ctx.employment.start_date %}{{ ctx.employment.start_date.strftime("%Y. %m. %d.") }}{% endif %}-án
+  létrejött <strong>{{ ctx.employment.kind }}</strong> jogviszonyt az
+  Mt. 64. § (1) bek. a) pontja alapján, <strong>közös megegyezéssel</strong>
+  megszüntetik.
+</p>
+
+<h2 class="section">2. § A jogviszony megszűnésének időpontja</h2>
+<p>
+  A felek megállapodnak abban, hogy a munkaviszony az alábbi napon
+  szűnik meg:
+  <strong style="font-size: 11pt;">
+    {{ ctx.extras.termination_date or '...' }}
+  </strong>.
+</p>
+<p>
+  Az utolsó munkavégzéssel töltött nap:
+  <strong>{{ ctx.extras.last_work_day or ctx.extras.termination_date or '...' }}</strong>.
+</p>
+
+{% if ctx.extras.severance_amount %}
+<h2 class="section">3. § Megszűnési juttatás</h2>
+<p>
+  A munkáltató a munkaviszony közös megegyezéses megszüntetésére tekintettel
+  a munkavállaló részére az alábbi megszűnési juttatást fizeti:
+</p>
+<div class="severance-box">
+  <div class="label">Megszűnési juttatás</div>
+  <div class="value">{{ ctx.extras.severance_amount | money }} Ft</div>
+</div>
+<p>
+  A juttatás a munkavállaló utolsó munkanapját követő legkésőbb 5. munkanapon
+  bankszámlájára átutalásra kerül. A juttatás után a SZJA-előleg és TBJ
+  levonásra kerül.
+</p>
+{% else %}
+<h2 class="section">3. § Megszűnési juttatás</h2>
+<p>
+  A felek között megszűnési juttatásra vonatkozó megállapodás nem áll fenn.
+</p>
+{% endif %}
+
+<h2 class="section">4. § Egyéb járandóságok</h2>
+<ol class="agreement-points">
+  <li>A munkáltató a munkavállaló részére az utolsó munkanapot követő
+      legkésőbb 5. munkanapon kifizeti az időarányos szabadság-megváltást
+      (Mt. 125. §) és a fennmaradó bér-járandóságot.</li>
+  <li>A munkáltató kiállítja és átadja az Mt. 80. § szerinti kötelezően
+      kiadandó iratokat: kilépő igazolás, jövedelemigazolás, TB-jogviszony
+      igazolás.</li>
+  <li>A munkavállaló a munkáltatótól kapott vagyontárgyakat (laptop,
+      munkaeszközök, beléptetőkártya stb.) az utolsó munkanapon átadás-átvétel
+      alapján visszaszolgáltatja.</li>
+</ol>
+
+<h2 class="section">5. § Záró rendelkezések</h2>
+<ol class="agreement-points">
+  <li>A felek <strong>egymással szemben további követelést nem támasztanak</strong>;
+      a fenti összegek és iratátadás teljesítésével a munkaviszonnyal
+      kapcsolatos minden követelés rendezettnek tekintendő.</li>
+  <li>A munkavállaló nem tarthat igényt felmondási időre, illetve
+      végkielégítésre, mivel a jogviszony nem felmondással, hanem közös
+      megegyezéssel szűnik meg.</li>
+  <li>A jelen megállapodás 2 példányban készült, melyből 1-1 példány a
+      munkáltatónál és a munkavállalónál marad.</li>
+  <li>A jelen megállapodásban nem szabályozott kérdésekben az Mt.
+      rendelkezései az irányadóak.</li>
+</ol>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {% if ctx.company.representative_name %}{{ ctx.company.representative_name }}<br>{% endif %}
+    munkáltató<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Mt. 2012. évi I. tv. 64. § (1) bek. a) pont
+</div>
+</body>
+</html>

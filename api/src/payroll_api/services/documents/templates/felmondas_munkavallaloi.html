@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Felmondási értesítő (munkavállalói) — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+.declaration {
+  background: #f0f9ff;
+  border-left: 3pt solid #0c4a6e;
+  padding: 4mm 5mm;
+  margin: 5mm 0;
+  font-size: 9.5pt;
+  line-height: 1.6;
+}
+.declaration strong { color: #0c4a6e; }
+
+.expectation {
+  border: 1px solid #1a1a1a;
+  padding: 4mm 5mm;
+  margin: 6mm 0 4mm 0;
+  font-size: 9pt;
+  background: #f9f9f9;
+}
+.expectation h3 {
+  margin: 0 0 2mm 0;
+  font-size: 10pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">FELMONDÁSI ÉRTESÍTŐ</div>
+</div>
+
+<h1 class="doc-title">FELMONDÁSI ÉRTESÍTŐ</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  Munkavállalói felmondás — Mt. (2012. évi I. tv.) 67. §
+</p>
+
+<div class="data-block">
+  <div class="row">
+    <div class="label">Címzett:</div>
+    <div class="value">{{ ctx.company.name }} (mint munkáltató)</div>
+  </div>
+  <div class="row">
+    <div class="label">Felmondó:</div>
+    <div class="value">{{ ctx.employee.full_name }} (mint munkavállaló)</div>
+  </div>
+  {% if ctx.employee.address %}
+  <div class="row">
+    <div class="label">Lakcíme:</div>
+    <div class="value">{{ ctx.employee.address }}</div>
+  </div>
+  {% endif %}
+  <div class="row">
+    <div class="label">Adóazonosító:</div>
+    <div class="value mono">{{ ctx.employee.tax_id }}</div>
+  </div>
+  {% if ctx.employee.personnel_number %}
+  <div class="row">
+    <div class="label">Törzsszám:</div>
+    <div class="value mono">{{ ctx.employee.personnel_number }}</div>
+  </div>
+  {% endif %}
+</div>
+
+<p>
+  Tisztelt <strong>{{ ctx.company.name }}</strong>!
+</p>
+
+<div class="declaration">
+  <p style="margin: 0 0 2mm 0;">
+    Alulírott <strong>{{ ctx.employee.full_name }}</strong> a köztünk
+    {% if ctx.employment.start_date %}{{ ctx.employment.start_date.strftime("%Y. %m. %d.") }}-tól{% endif %}
+    fennálló <strong>{{ ctx.employment.kind }}</strong> jogviszonyt a
+    <strong>Munka Törvénykönyve (2012. évi I. tv.) 67. § (1) bekezdése</strong>
+    alapján <strong>felmondom</strong>.
+  </p>
+  <p style="margin: 2mm 0 0 0;">
+    A munkavállalói felmondás <strong>indoklást nem igényel</strong>
+    (kivéve a határozott idejű jogviszonyt — ott Mt. 67. § (2) bek.).
+  </p>
+</div>
+
+<h2 class="section">Felmondási idő (Mt. 69. §)</h2>
+
+<p>
+  A munkavállalói felmondás esetén a felmondási idő
+  {% if ctx.extras.notice_period_days %}
+    <strong>{{ ctx.extras.notice_period_days }} nap</strong>.
+  {% else %}
+    <strong>30 nap</strong> (Mt. 69. § (1) bek.).
+  {% endif %}
+  A felmondási idő kezdete az értesítés átvételét követő nap.
+</p>
+
+<div class="data-block">
+  {% if ctx.extras.termination_date %}
+  <div class="row">
+    <div class="label">A jogviszony megszűnésének napja:</div>
+    <div class="value"><strong style="font-size: 11pt;">{{ ctx.extras.termination_date }}</strong></div>
+  </div>
+  {% endif %}
+  {% if ctx.extras.last_work_day %}
+  <div class="row">
+    <div class="label">Utolsó munkavégzési nap:</div>
+    <div class="value">{{ ctx.extras.last_work_day }}</div>
+  </div>
+  {% endif %}
+</div>
+
+{% if ctx.extras.reason %}
+<h2 class="section">A felmondás indoka (önkéntes)</h2>
+<p>{{ ctx.extras.reason }}</p>
+{% endif %}
+
+<div class="expectation">
+  <h3>Kérem a következő iratok kiadását</h3>
+  <p style="margin: 0;">
+    Az utolsó munkanapot követő legkésőbb 5. munkanapon kérem az alábbi
+    okmányok átadását (Mt. 80. § alapján):
+  </p>
+  <ul style="margin: 2mm 0 0 0; padding-left: 5mm;">
+    <li>Kilépő igazolás (Mt. 80. § (1) bek.)</li>
+    <li>Jövedelemigazolás (a tárgyévi YTD-jövedelemről)</li>
+    <li>TB-jogviszony igazolás (Tbj. 5. § alapján)</li>
+    <li>Igazolás a felhasználatlan szabadság-napokról (Mt. 125. §)</li>
+    <li>Egyszerűsített foglalkoztatás esetén EFO-igazolás</li>
+  </ul>
+  <p style="margin: 2mm 0 0 0;">
+    Kérem továbbá az időarányos szabadság-megváltás összegének és a
+    felmondási idő alatti járandóságoknak az utolsó munkanapot követő
+    5. munkanapon történő kifizetését.
+  </p>
+</div>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (felmondó)
+  </div>
+  <div class="sig">
+    munkáltatói képviselő<br>
+    (átvettem)<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">dátum: ........................... · P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Mt. 2012. évi I. tv. 67. §, 69. §, 80. § szerint
+</div>
+
+</body>
+</html>

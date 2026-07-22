@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bérszámfejtő — UI preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+/* ============================================================================
+   Bérszámfejtő mobile — design tokenek
+   Aesthetic: utilitárius / industrial / magyar gyári-érzés
+   - Sötét háttér (mély szürke, nem fekete)
+   - Hideg szürke skála
+   - Egyetlen erős accent: vészjelző-narancs (#ff6b1a) clock-in-re,
+     mély piros (#dc2626) clock-out-ra
+   - IBM Plex Sans body, JetBrains Mono időkijelzéshez (technikai feeling)
+============================================================================ */
+
+:root {
+  /* színek — szürke skála */
+  --bg-deep:        #0a0b0d;
+  --bg-elevated:    #131519;
+  --bg-card:        #1a1d23;
+  --bg-overlay:     rgba(255, 255, 255, 0.04);
+  --border:         #2a2e36;
+  --border-strong:  #3a3f4a;
+
+  --text-primary:   #f0f2f5;
+  --text-secondary: #9ba3b1;
+  --text-tertiary:  #5a6270;
+  --text-disabled:  #3a3f4a;
+
+  /* accent: ipari narancs — figyelemfelkeltő, "ez egy gomb!" */
+  --accent-in:      #ff6b1a;
+  --accent-in-hover:#ff8438;
+  --accent-in-deep: #d14a00;
+
+  /* clock-out: tompa vörös (a "leállítás" érzés) */
+  --accent-out:     #dc2626;
+  --accent-out-hover:#ef4444;
+  --accent-out-deep:#991b1b;
+
+  --success:        #10b981;
+  --warning:        #f59e0b;
+
+  /* tipográfia */
+  --font-body:      'IBM Plex Sans', -apple-system, sans-serif;
+  --font-mono:      'JetBrains Mono', 'Courier New', monospace;
+
+  /* méretezés */
+  --safe-top:       env(safe-area-inset-top, 0);
+  --safe-bottom:    env(safe-area-inset-bottom, 0);
+  --tap-target:     56px; /* min mobile-tap target */
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+#root {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* === Layout primitives === */
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-header {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.screen-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 20px;
+  overflow-y: auto;
+}
+
+.screen-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+/* === Tipográfia === */
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.title-xl {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.body {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.caption {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: 'tnum';
+}
+
+/* === Status pill (be / ki / ismeretlen) === */
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+}
+.status-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+.status-pill.in::before { background: var(--success); box-shadow: 0 0 8px var(--success); }
+.status-pill.out::before { background: var(--text-tertiary); }
+
+/* === A nagy gomb === */
+
+.big-button {
+  flex: 1;
+  width: 100%;
+  border: none;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--accent-in) 0%, var(--accent-in-deep) 100%);
+  color: #fff;
+  font-family: var(--font-body);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 24px;
+  min-height: 240px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 24px 48px -12px rgba(255, 107, 26, 0.4),
+    0 0 60px -15px var(--accent-in);
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+}
+
+.big-button:active {
+  transform: scale(0.98);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 12px 24px -8px rgba(255, 107, 26, 0.35);
+}
+
+.big-button.out {
+  background: linear-gradient(135deg, var(--accent-out) 0%, var(--accent-out-deep) 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 24px 48px -12px rgba(220, 38, 38, 0.4),
+    0 0 60px -15px var(--accent-out);
+}
+
+.big-button.disabled {
+  background: var(--bg-card);
+  color: var(--text-tertiary);
+  box-shadow: 0 0 0 1px var(--border) inset;
+  cursor: not-allowed;
+}
+
+.big-button .verb {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.big-button .label {
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.big-button .hint {
+  font-size: 13px;
+  opacity: 0.75;
+  font-family: var(--font-mono);
+}
+
+/* Pulzáló jelzés a gomb sarkában — élet-jel */
+.big-button::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.4); }
+}
+
+/* === Form / input === */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.field-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.input {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-family: var(--font-body);
+  font-size: 17px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 120ms ease;
+}
+.input:focus {
+  border-color: var(--accent-in);
+}
+.input.mono {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  letter-spacing: 0.4em;
+  text-align: center;
+  padding-left: 24px;  /* offset so the centered text appears centered with letter-spacing */
+}
+
+.btn {
+  width: 100%;
+  height: var(--tap-target);
+  border: none;
+  border-radius: 8px;
+  background: var(--accent-in);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 120ms ease, transform 80ms ease;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  background: var(--bg-card);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.btn.danger {
+  background: var(--accent-out);
+}
+
+/* === Lista (ma bélyegzéseim) === */
+
+.entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.entry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--bg-card);
+}
+.entry-row .time {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-feature-settings: 'tnum';
+}
+.entry-row .meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.entry-row .dir-in  { color: var(--success); }
+.entry-row .dir-out { color: var(--text-secondary); }
+
+/* === Banner === */
+
+.banner {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+.banner.info    { background: rgba(16, 185, 129, 0.08); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
+.banner.warning { background: rgba(245, 158, 11, 0.08); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.2); }
+.banner.error   { background: rgba(220, 38, 38, 0.08); color: var(--accent-out-hover); border: 1px solid rgba(220, 38, 38, 0.2); }
+
+/* === Háttér-textura — nagyon halvány grain === */
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.03;
+  background-image:
+    radial-gradient(circle at 0% 0%, var(--accent-in) 0%, transparent 30%),
+    radial-gradient(circle at 100% 100%, #4a5568 0%, transparent 40%);
+}
+  body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 24px; height: auto; overflow: auto; background: #050608; }
+  .phone { width: 360px; height: 740px; background: var(--bg-deep); border-radius: 32px; border: 8px solid #1a1a1a; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.5); margin: 0 auto; position: relative; }
+  .phone-label { position: absolute; bottom: -28px; left: 0; right: 0; text-align: center; font-family: var(--font-mono); font-size: 11px; color: #666; letter-spacing: 0.1em; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+
+<!-- 1. Login -->
+<div style="position:relative;">
+  <div class="phone">
+    <div class="screen">
+      <div class="screen-body" style="justify-content:center;">
+        <div class="eyebrow" style="margin-bottom:8px">BÉRSZÁMFEJTŐ</div>
+        <h1 class="title-xl" style="margin-bottom:32px">Lépj be<br>a műszakhoz.</h1>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="field">
+            <label class="field-label">Email vagy törzsszám</label>
+            <input class="input" value="kovacs.jozsef@example.hu">
+          </div>
+          <div class="field">
+            <label class="field-label">Jelszó</label>
+            <input class="input" type="password" value="••••••••">
+          </div>
+          <button class="btn" style="margin-top:8px">Belépés</button>
+          <button class="btn ghost">API beállítás</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="phone-label">1. Login</div>
+</div>
+
+<!-- 2. Clock — clocked OUT, ready to clock IN -->
+<div style="position:relative;">
+  <div class="phone">
+    <div class="screen">
+      <div class="screen-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="mono" style="font-size:14px;color:var(--text-tertiary)">PÉNTEK · 5.9.</span>
+          <span class="mono" style="font-size:18px;font-weight:700">07:42</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:17px;font-weight:600">Kovács József</div>
+            <div class="caption" style="margin-top:2px">Demo KKV Kft.</div>
+          </div>
+          <span class="status-pill out">Nincs bent</span>
+        </div>
+      </div>
+      <div class="screen-body">
+        <button class="big-button">
+          <span class="verb">CSEKKOLD</span>
+          <span class="label">BE</span>
+          <span class="hint">NFC + QR + manuális</span>
+        </button>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button class="btn ghost" style="flex:1;height:40px;font-size:12px;font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase;border-color:var(--accent-in);color:var(--accent-in)">Auto</button>
+          <button class="btn ghost" style="flex:1;height:40px;font-size:12px;font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase">NFC</button>
+          <button class="btn ghost" style="flex:1;height:40px;font-size:12px;font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase">QR</button>
+          <button class="btn ghost" style="flex:1;height:40px;font-size:12px;font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase">Kézi</button>
+        </div>
+      </div>
+      <div class="screen-footer">
+        <button class="btn ghost" style="height:40px;font-size:13px">Kijelentkezés</button>
+      </div>
+    </div>
+  </div>
+  <div class="phone-label">2. Clock screen — reggel</div>
+</div>
+
+<!-- 3. Clock — clocked IN, with banner + entry list -->
+<div style="position:relative;">
+  <div class="phone">
+    <div class="screen">
+      <div class="screen-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="mono" style="font-size:14px;color:var(--text-tertiary)">PÉNTEK · 5.9.</span>
+          <span class="mono" style="font-size:18px;font-weight:700">16:38</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:17px;font-weight:600">Kovács József</div>
+            <div class="caption" style="margin-top:2px">Demo KKV Kft.</div>
+          </div>
+          <span class="status-pill in">Bent vagy</span>
+        </div>
+      </div>
+      <div class="screen-body">
+        <div class="banner info">Becsekkoltál.</div>
+        <button class="big-button out">
+          <span class="verb">CSEKKOLD</span>
+          <span class="label">KI</span>
+          <span class="hint">NFC + QR + manuális</span>
+        </button>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button class="btn ghost" style="flex:1;height:40px;font-size:12px;font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase;border-color:var(--accent-in);color:var(--accent-in)">Auto</button>
+          <button class="btn ghost" style="flex:1;height:40px;font-size:12px;font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase">NFC</button>
+          <button class="btn ghost" style="flex:1;height:40px;font-size:12px;font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase">QR</button>
+          <button class="btn ghost" style="flex:1;height:40px;font-size:12px;font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase">Kézi</button>
+        </div>
+        <div class="eyebrow" style="margin-top:28px;margin-bottom:8px">MA</div>
+        <div class="entry-list">
+          <div class="entry-row">
+            <span class="time">13:02</span>
+            <span class="meta dir-in">→ BE <span style="margin-left:12px;opacity:0.5">nfc</span></span>
+          </div>
+          <div class="entry-row">
+            <span class="time">12:30</span>
+            <span class="meta dir-out">KI → <span style="margin-left:12px;opacity:0.5">nfc</span></span>
+          </div>
+          <div class="entry-row">
+            <span class="time">07:42</span>
+            <span class="meta dir-in">→ BE <span style="margin-left:12px;opacity:0.5">qr</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="screen-footer">
+        <button class="btn ghost" style="height:40px;font-size:13px">Kijelentkezés</button>
+      </div>
+    </div>
+  </div>
+  <div class="phone-label">3. Clock screen — délután</div>
+</div>
+
+</body>
+</html>

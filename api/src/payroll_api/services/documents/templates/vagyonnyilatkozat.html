@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Vagyonnyilatkozat — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+.section-banner {
+  background: #1a1a1a; color: #fff; padding: 2.5mm 4mm;
+  margin: 5mm 0 3mm 0; font-size: 9.5pt; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5pt;
+}
+.fill-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 2mm 0; }
+.fill-table th { background: #f4f4f4; padding: 2mm; border: 0.5pt solid #ccc;
+                  font-size: 7.5pt; text-transform: uppercase; text-align: left; }
+.fill-table td { border: 0.5pt solid #ccc; padding: 3mm 2mm; height: 7mm; }
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">VAGYONNYILATKOZAT</div>
+</div>
+
+<h1 class="doc-title">VAGYONNYILATKOZAT</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  2007. évi CLII. tv. egyes vagyonnyilatkozat-tételi kötelezettségekről
+</p>
+
+<div class="section-banner">1. A nyilatkozó adatai</div>
+<div class="data-block">
+  <div class="row"><div class="label">Név:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  {% if ctx.employee.birth_name and ctx.employee.birth_name != ctx.employee.full_name %}
+  <div class="row"><div class="label">Születési név:</div>
+    <div class="value">{{ ctx.employee.birth_name }}</div></div>
+  {% endif %}
+  {% if ctx.employee.birth_place %}
+  <div class="row"><div class="label">Születési hely, idő:</div>
+    <div class="value">{{ ctx.employee.birth_place }}{% if ctx.employee.birth_date %}, {{ ctx.employee.birth_date.strftime("%Y. %m. %d.") }}{% endif %}</div></div>
+  {% endif %}
+  {% if ctx.employee.mother_name %}
+  <div class="row"><div class="label">Anyja neve:</div>
+    <div class="value">{{ ctx.employee.mother_name }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Adóazonosító:</div>
+    <div class="value mono">{{ ctx.employee.tax_id }}</div></div>
+  {% if ctx.employee.address %}
+  <div class="row"><div class="label">Lakcím:</div>
+    <div class="value">{{ ctx.employee.address }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Munkakör:</div>
+    <div class="value">{{ ctx.employment.job_title or '...' }}</div></div>
+  <div class="row"><div class="label">Vagyonnyilatkozat oka:</div>
+    <div class="value">{{ ctx.extras.declaration_reason or 'Vagyonnyilatkozat-tételi kötelezett munkakör (2007. évi CLII. tv.)' }}</div></div>
+  <div class="row"><div class="label">Tárgyév:</div>
+    <div class="value"><strong>{{ ctx.extras.year or ctx.issue_date.year }}</strong></div></div>
+</div>
+
+<div class="section-banner">2. Ingatlanok</div>
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th style="width: 8%;">Sorsz.</th>
+      <th>Ingatlan típusa, cím</th>
+      <th style="width: 15%;">Tulaj. arány</th>
+      <th style="width: 18%;">Becsült érték (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for i in range(1, 4) %}
+    <tr><td>{{ i }}.</td><td></td><td></td><td></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="section-banner">3. Gépjárművek</div>
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th style="width: 8%;">Sorsz.</th>
+      <th>Gyártó, típus, évjárat</th>
+      <th style="width: 18%;">Forgalmi rendszám</th>
+      <th style="width: 18%;">Becsült érték (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for i in range(1, 3) %}
+    <tr><td>{{ i }}.</td><td></td><td></td><td></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="section-banner">4. Pénzügyi vagyon (1 millió forint feletti)</div>
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th style="width: 8%;">Sorsz.</th>
+      <th>Megnevezés (banki betét, részvény, kötvény stb.)</th>
+      <th style="width: 18%;">Összeg / érték (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for i in range(1, 4) %}
+    <tr><td>{{ i }}.</td><td></td><td></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="section-banner">5. Tartozások (1 millió forint feletti)</div>
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th style="width: 8%;">Sorsz.</th>
+      <th>Tartozás jellege (jelzáloghitel, személyi kölcsön stb.)</th>
+      <th style="width: 18%;">Tartozás összege (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for i in range(1, 3) %}
+    <tr><td>{{ i }}.</td><td></td><td></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="section-banner">6. Egyéb jövedelmek (a munkaviszonyon kívül)</div>
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th style="width: 8%;">Sorsz.</th>
+      <th>Jövedelem-forrás</th>
+      <th style="width: 18%;">Éves összeg (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for i in range(1, 3) %}
+    <tr><td>{{ i }}.</td><td></td><td></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="section-banner">7. Nyilatkozat</div>
+<p style="font-size: 9pt;">
+  Büntetőjogi felelősségem tudatában nyilatkozom, hogy a fenti adatok a
+  valóságnak megfelelnek. Tudomásul veszem, hogy a valótlan tartalmú
+  vagyonnyilatkozat — a 2007. évi CLII. tv. 12. §-a alapján —
+  <strong>hamis tanúzásnak minősül</strong>, és büntetőjogi következményekkel jár.
+</p>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    nyilatkozó
+  </div>
+  <div class="sig">
+    átvevő (HR / igazgatás)<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  2007. évi CLII. tv. szerint · A vagyonnyilatkozat zárt borítékban kezelendő
+</div>
+</body>
+</html>

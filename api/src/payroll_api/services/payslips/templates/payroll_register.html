@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Bérjegyzék — {{ register.company_name }} — {{ register.label_hu }}</title>
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 12mm 10mm 12mm 10mm;
+    @bottom-right {
+      content: "Bérjegyzék · " counter(page) "/" counter(pages);
+      font-family: 'IBM Plex Sans', Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #888;
+    }
+    @bottom-left {
+      content: "{{ register.company_name }} · {{ register.label_hu }}";
+      font-family: 'IBM Plex Sans', Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #888;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', Arial, sans-serif;
+    font-size: 8.5pt;
+    color: #1a1a1a;
+    margin: 0;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Cég-fej */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 8mm;
+    margin-bottom: 6mm;
+  }
+  .header .company {
+    flex: 1;
+  }
+  .header .company h1 {
+    font-size: 18pt;
+    font-weight: 700;
+    margin: 0 0 1mm 0;
+    letter-spacing: -0.3pt;
+  }
+  .header .company .tax-number {
+    font-size: 9pt;
+    color: #555;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .header .meta {
+    text-align: right;
+  }
+  .header .meta .doc-type {
+    font-size: 8pt;
+    letter-spacing: 1.5pt;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 2mm;
+  }
+  .header .meta .period {
+    font-size: 16pt;
+    font-weight: 700;
+    background: #1a1a1a;
+    color: #fff;
+    padding: 2mm 4mm;
+    border-radius: 1mm;
+    display: inline-block;
+  }
+
+  /* Mátrix-tábla */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8pt;
+  }
+  thead {
+    background: #f4f4f4;
+  }
+  th {
+    padding: 2mm 1.5mm;
+    border-bottom: 1.5pt solid #1a1a1a;
+    text-align: right;
+    font-weight: 600;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.3pt;
+    color: #444;
+    vertical-align: bottom;
+    white-space: nowrap;
+  }
+  th.left { text-align: left; }
+  th .sub {
+    font-size: 6.5pt;
+    color: #888;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    display: block;
+  }
+  td {
+    padding: 1.8mm 1.5mm;
+    border-bottom: 1px solid #e5e5e5;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  td.left {
+    text-align: left;
+  }
+  td.pn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5pt;
+    color: #666;
+    width: 14mm;
+  }
+  td.name {
+    font-weight: 600;
+  }
+  td.kind {
+    font-size: 7.5pt;
+    color: #666;
+    white-space: nowrap;
+  }
+  td.zero {
+    color: #bbb;
+  }
+  tr:hover {
+    background: #fafafa;
+  }
+
+  /* Hangsúlyos oszlopok */
+  .col-net {
+    background: #fff7ed;
+    border-left: 1.5pt solid #ea580c;
+    border-right: 1.5pt solid #ea580c;
+  }
+  thead th.col-net {
+    background: #ffedd5;
+    color: #9a3412;
+  }
+
+  /* Total-sor */
+  tfoot tr {
+    background: #1a1a1a;
+    color: #fff;
+  }
+  tfoot td {
+    padding: 3mm 1.5mm;
+    border-bottom: none;
+    font-weight: 700;
+    font-size: 9pt;
+  }
+  tfoot td.col-net {
+    background: #ea580c;
+    color: #fff;
+    border-color: #ea580c;
+  }
+  tfoot td.left {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+  }
+
+  /* Footer-blokk: cég-szintű összefoglaló */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4mm;
+    margin-top: 8mm;
+  }
+  .summary-card {
+    border: 1px solid #e5e5e5;
+    border-radius: 1mm;
+    padding: 3mm 4mm;
+  }
+  .summary-card .label {
+    font-size: 7pt;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+    color: #888;
+    margin-bottom: 1mm;
+  }
+  .summary-card .value {
+    font-size: 13pt;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .summary-card.accent {
+    background: #1a1a1a;
+    color: #fff;
+    border-color: #1a1a1a;
+  }
+  .summary-card.accent .label { color: #aaa; }
+  .summary-card.payable {
+    background: #ea580c;
+    color: #fff;
+    border-color: #ea580c;
+  }
+  .summary-card.payable .label { color: #fed7aa; }
+
+  /* Lábrész */
+  .footer-info {
+    margin-top: 8mm;
+    padding-top: 4mm;
+    border-top: 1px solid #e5e5e5;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.5pt;
+    color: #888;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="company">
+    <h1>{{ register.company_name }}</h1>
+    <div class="tax-number">Adószám: {{ register.company_tax_number }}</div>
+  </div>
+  <div class="meta">
+    <div class="doc-type">BÉRJEGYZÉK</div>
+    <div class="period">{{ register.label_hu }}</div>
+  </div>
+</header>
+
+<table>
+  <thead>
+    <tr>
+      <th class="left">Törzs</th>
+      <th class="left">Név</th>
+      <th class="left">Jogviszony</th>
+      <th>Bruttó<span class="sub">Ft</span></th>
+      <th>Családi kedv.<span class="sub">Ft</span></th>
+      <th>Egyéb kedv.<span class="sub">Ft</span></th>
+      <th>Adóalap<span class="sub">Ft</span></th>
+      <th>SZJA<span class="sub">15%</span></th>
+      <th>TB-járulék<span class="sub">18.5%</span></th>
+      <th>Levonás<span class="sub">Ft</span></th>
+      <th class="col-net">Nettó<span class="sub">kifizetés</span></th>
+      <th>Munkált. SZHO<span class="sub">13%</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in register.rows %}
+    <tr>
+      <td class="left pn">{{ row.personnel_number }}</td>
+      <td class="left name">{{ row.full_name }}</td>
+      <td class="left kind">{{ row.employment_kind }}</td>
+      <td>{{ row.gross_total | money }}</td>
+      <td class="{% if row.family_allowance_used == 0 %}zero{% endif %}">
+        {% if row.family_allowance_used > 0 %}{{ row.family_allowance_used | money }}{% else %}—{% endif %}
+      </td>
+      <td class="{% if row.other_credits == 0 %}zero{% endif %}">
+        {% if row.other_credits > 0 %}{{ row.other_credits | money }}{% else %}—{% endif %}
+      </td>
+      <td>{{ row.tax_base | money }}</td>
+      <td>{{ row.szja | money }}</td>
+      <td>{{ row.tbj_total | money }}</td>
+      <td class="{% if row.other_deductions == 0 %}zero{% endif %}">
+        {% if row.other_deductions > 0 %}{{ row.other_deductions | money }}{% else %}—{% endif %}
+      </td>
+      <td class="col-net">{{ row.net_payable | money }}</td>
+      <td>{{ row.szocho | money }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td class="left" colspan="3">ÖSSZESEN ({{ register.totals.headcount }} fő)</td>
+      <td>{{ register.totals.gross_total | money }}</td>
+      <td>{{ register.totals.family_allowance_used | money }}</td>
+      <td>{{ register.totals.other_credits | money }}</td>
+      <td>{{ register.totals.tax_base | money }}</td>
+      <td>{{ register.totals.szja | money }}</td>
+      <td>{{ register.totals.tbj_total | money }}</td>
+      <td>{{ register.totals.other_deductions | money }}</td>
+      <td class="col-net">{{ register.totals.net_payable | money }}</td>
+      <td>{{ register.totals.szocho | money }}</td>
+    </tr>
+  </tfoot>
+</table>
+
+<div class="summary">
+  <div class="summary-card">
+    <div class="label">Bruttó bérköltség</div>
+    <div class="value">{{ register.totals.gross_total | money }} Ft</div>
+  </div>
+  <div class="summary-card accent">
+    <div class="label">Munkáltatói SZHO</div>
+    <div class="value">{{ register.totals.szocho | money }} Ft</div>
+  </div>
+  <div class="summary-card accent">
+    <div class="label">Teljes munkáltatói teher</div>
+    <div class="value">{{ (register.totals.gross_total + register.totals.szocho) | money }} Ft</div>
+  </div>
+  <div class="summary-card payable">
+    <div class="label">Nettó kifizetésre</div>
+    <div class="value">{{ register.totals.net_payable | money }} Ft</div>
+  </div>
+</div>
+
+<div class="footer-info">
+  <div>Generálta: Bérszámfejtő SaaS · v0.1</div>
+  <div>{{ register.generated_at.strftime("%Y.%m.%d.") }} · adatok a pay_run snapshotokból</div>
+</div>
+
+</body>
+</html>

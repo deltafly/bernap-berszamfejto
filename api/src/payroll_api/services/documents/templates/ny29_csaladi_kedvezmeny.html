@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>NY29 — Családi kedvezmény nyilatkozat — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+.form-section {
+  margin: 5mm 0 4mm 0;
+  page-break-inside: avoid;
+}
+.form-section h3 {
+  font-size: 10pt;
+  font-weight: 700;
+  background: #1a1a1a;
+  color: #fff;
+  padding: 1.5mm 4mm;
+  margin: 0 0 3mm 0;
+  text-transform: uppercase;
+  letter-spacing: 0.8pt;
+}
+
+.children-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin: 2mm 0 4mm 0;
+}
+.children-table th {
+  padding: 2mm 1.5mm;
+  border: 1px solid #1a1a1a;
+  background: #f4f4f4;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.3pt;
+  text-align: center;
+  font-weight: 600;
+}
+.children-table td {
+  padding: 5mm 1.5mm;
+  border: 1px solid #999;
+  text-align: center;
+  font-size: 9pt;
+  height: 10mm;
+}
+.children-table td.left { text-align: left; padding-left: 3mm; }
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  margin: 2mm 0;
+  font-size: 9.5pt;
+}
+.checkbox {
+  display: inline-block;
+  width: 5mm;
+  height: 5mm;
+  border: 1.5pt solid #1a1a1a;
+  margin-right: 3mm;
+}
+
+.declaration {
+  border: 1.5pt solid #1a1a1a;
+  padding: 4mm 5mm;
+  margin: 6mm 0 4mm 0;
+  background: #fafafa;
+  font-size: 9pt;
+  line-height: 1.6;
+}
+.declaration ol {
+  padding-left: 5mm;
+  margin: 1mm 0;
+}
+.declaration li {
+  margin-bottom: 1.5mm;
+}
+
+.legal-note {
+  font-size: 7.5pt;
+  color: #666;
+  font-style: italic;
+  margin: 3mm 0;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">{{ ctx.document_type.label_hu }}</div>
+</div>
+
+<h1 class="doc-title">NY29<br><span style="font-size: 11pt; font-weight: 500;">Adóelőleg-csökkentő nyilatkozat családi kedvezményhez</span></h1>
+
+<p style="text-align: center; margin-bottom: 4mm; font-size: 9pt; color: #555;">
+  1995. évi CXVII. tv. (Szja tv.) 29/A. § alapján
+</p>
+
+<div class="form-section">
+  <h3>1. A nyilatkozó adatai</h3>
+  <div class="data-block">
+    <div class="row">
+      <div class="label">Munkavállaló neve:</div>
+      <div class="value">{{ ctx.employee.full_name }}</div>
+    </div>
+    {% if ctx.employee.birth_name and ctx.employee.birth_name != ctx.employee.full_name %}
+    <div class="row">
+      <div class="label">Születési név:</div>
+      <div class="value">{{ ctx.employee.birth_name }}</div>
+    </div>
+    {% endif %}
+    <div class="row">
+      <div class="label">Adóazonosító jel:</div>
+      <div class="value mono">{{ ctx.employee.tax_id }}</div>
+    </div>
+    {% if ctx.employee.address %}
+    <div class="row">
+      <div class="label">Lakcíme:</div>
+      <div class="value">{{ ctx.employee.address }}</div>
+    </div>
+    {% endif %}
+    <div class="row">
+      <div class="label">Munkáltató neve:</div>
+      <div class="value">{{ ctx.company.name }}</div>
+    </div>
+    <div class="row">
+      <div class="label">Munkáltató adószáma:</div>
+      <div class="value mono">{{ ctx.company.tax_number }}</div>
+    </div>
+    <div class="row">
+      <div class="label">Adóév:</div>
+      <div class="value"><strong>{{ ctx.extras.tax_year or ctx.issue_date.year }}</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="form-section">
+  <h3>2. Eltartottak adatai</h3>
+
+  <p style="font-size: 9pt; margin: 1mm 0 3mm 0;">
+    Kérem a családi kedvezmény érvényesítését a havi adóelőleg-megállapítás során
+    az alábbi <strong>{{ ctx.extras.children_count or 'X' }}</strong> eltartott után:
+  </p>
+
+  <table class="children-table">
+    <thead>
+      <tr>
+        <th class="left">Sorsz.</th>
+        <th class="left">Eltartott neve</th>
+        <th>Születési idő</th>
+        <th>Adóazonosító</th>
+        <th>Jogosultság jogcíme<br><span style="font-weight: 400; font-size: 7pt;">(saját gyerek / nevelt / mástól tartott)</span></th>
+        <th>Kedvez. érvényesítve</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if ctx.extras.children %}
+        {% for child in ctx.extras.children %}
+        <tr>
+          <td>{{ loop.index }}.</td>
+          <td class="left">{{ child.name }}</td>
+          <td>{{ child.birth_date }}</td>
+          <td>{{ child.tax_id or '—' }}</td>
+          <td>{{ child.entitlement_type or 'saját gyerek' }}</td>
+          <td>{{ child.share or '100%' }}</td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        {# 4 üres sor kézi kitöltéshez #}
+        {% for i in range(4) %}
+        <tr>
+          <td>{{ i + 1 }}.</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        {% endfor %}
+      {% endif %}
+    </tbody>
+  </table>
+
+  <p class="legal-note">
+    * Eltartottnak minősül az Szja tv. 29/A. § (4) bek. szerint a vér szerinti, az örökbefogadott,
+    a mostohagyermek és a nevelt gyermek (gyám), a tartósan beteg vagy fogyatékkal élő, ill.
+    a felsőfokú tanulmányokat folytató gyermek. A kedvezmény mértéke 2026-ban: 1 eltartott után
+    66 670 Ft / hó / eltartott, 2 eltartott esetén 133 330 Ft / hó / eltartott, 3 vagy több
+    eltartott esetén 220 000 Ft / hó / eltartott.
+  </p>
+</div>
+
+<div class="form-section">
+  <h3>3. A kedvezmény megosztása</h3>
+
+  <div class="checkbox-row">
+    <span class="checkbox"></span>
+    A családi kedvezményt egyedül érvényesítem (vagy a házastársam / élettársam adójából a
+    kedvezmény nem érvényesíthető)
+  </div>
+
+  <div class="checkbox-row">
+    <span class="checkbox"></span>
+    A családi kedvezményt megosztom házastársammal / élettársammal az alábbi arányban:
+    saját rész <span style="display: inline-block; border-bottom: 1px solid #1a1a1a; min-width: 14mm; padding: 0 2mm;">&nbsp;</span> %
+    , partner rész <span style="display: inline-block; border-bottom: 1px solid #1a1a1a; min-width: 14mm; padding: 0 2mm;">&nbsp;</span> %
+  </div>
+
+  <p style="font-size: 9pt; margin: 4mm 0 2mm 0;">
+    Házastárs / élettárs adatai (megosztás esetén):
+  </p>
+  <div class="data-block">
+    <div class="row">
+      <div class="label">Neve:</div>
+      <div class="value" style="border-bottom: 1px solid #1a1a1a; flex: 1;">&nbsp;</div>
+    </div>
+    <div class="row">
+      <div class="label">Adóazonosítója:</div>
+      <div class="value mono" style="border-bottom: 1px solid #1a1a1a; flex: 1;">&nbsp;</div>
+    </div>
+    <div class="row">
+      <div class="label">Munkáltatója:</div>
+      <div class="value" style="border-bottom: 1px solid #1a1a1a; flex: 1;">&nbsp;</div>
+    </div>
+  </div>
+</div>
+
+<div class="declaration">
+  <strong>Nyilatkozom, hogy:</strong>
+  <ol>
+    <li>A fent megadott adatok a valóságnak megfelelnek.</li>
+    <li>Az Szja tv. 29/A. § szerinti családi kedvezmény érvényesítésére jogosult vagyok.</li>
+    <li>A kedvezmény mértékének változása esetén (gyermekszám, családi állapot, jogosultság
+        megszűnése) <strong>haladéktalanul új nyilatkozatot teszek</strong>, és azt a munkáltatómnak
+        átadom.</li>
+    <li>Tudomásul veszem, hogy a valótlan tartalmú nyilatkozat alapján igénybevett
+        kedvezmény jogosulatlan adóelőleg-csökkentésnek minősül, és ennek visszafizetésére
+        + 12% bírságra köteles vagyok az adóévre vonatkozó adóbevallásban (Szja tv.
+        46. § (8) bek.).</li>
+  </ol>
+</div>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    nyilatkozó (munkavállaló)
+  </div>
+  <div class="sig">
+    munkáltatói képviselő<br>
+    (átvettem)<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Szja tv. 1995. évi CXVII. tv. 29/A. § szerint
+</div>
+
+</body>
+</html>

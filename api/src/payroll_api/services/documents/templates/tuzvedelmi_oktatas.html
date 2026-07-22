@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Tűzvédelmi oktatás — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+.warning-box {
+  background: #fef3c7; border-left: 3pt solid #d97706;
+  padding: 4mm 5mm; margin: 5mm 0; font-size: 9.5pt;
+}
+.warning-box strong { color: #92400e; }
+.topic-list { background: #f9f9f9; border: 1px solid #ccc; padding: 4mm 5mm 2mm 8mm; margin: 4mm 0; }
+.topic-list li { margin-bottom: 1.5mm; font-size: 9pt; }
+.confirmation { background: #f0fdf4; border-left: 3pt solid #166534; padding: 4mm 5mm; margin: 5mm 0; }
+.confirmation strong { color: #14532d; }
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">TŰZVÉDELMI OKTATÁS</div>
+</div>
+
+<h1 class="doc-title">TŰZVÉDELMI OKTATÁSI JEGYZŐKÖNYV</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  1996. évi XXXI. tv. (Ttv.) 22. § és 54/2014. (XII. 5.) BM rendelet (OTSZ) szerint
+</p>
+
+<div class="data-block">
+  <div class="row"><div class="label">Munkavállaló neve:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  {% if ctx.employee.personnel_number %}
+  <div class="row"><div class="label">Törzsszám:</div>
+    <div class="value mono">{{ ctx.employee.personnel_number }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Munkakör:</div>
+    <div class="value">{{ ctx.employment.job_title or '...' }}</div></div>
+  <div class="row"><div class="label">Oktatás típusa:</div>
+    <div class="value"><strong>{{ ctx.extras.training_type or 'Időszakos (évenkénti) tűzvédelmi oktatás' }}</strong></div></div>
+  <div class="row"><div class="label">Oktatás napja:</div>
+    <div class="value"><strong>{{ ctx.extras.training_date or ctx.issue_date_hu }}</strong></div></div>
+  <div class="row"><div class="label">Oktatás helye:</div>
+    <div class="value">{{ ctx.extras.training_location or ctx.company.address }}</div></div>
+  <div class="row"><div class="label">Időtartam:</div>
+    <div class="value">{{ ctx.extras.training_duration_minutes or 45 }} perc</div></div>
+  {% if ctx.extras.trainer_name %}
+  <div class="row"><div class="label">Oktató neve:</div>
+    <div class="value">{{ ctx.extras.trainer_name }}</div></div>
+  {% endif %}
+</div>
+
+<div class="warning-box">
+  <strong>Az oktatás célja:</strong> a munkavállaló megismertetése a
+  munkahely tűzveszélyességi besorolásával, a kötelezően alkalmazandó
+  tűzvédelmi szabályokkal, a munkahelyen levő tűzoltó-felszerelések
+  helyével és használatával, valamint a tűzeset bekövetkezése esetén
+  követendő eljárásrenddel.
+</div>
+
+<h2 class="section">Az oktatás tematikája</h2>
+
+<div class="topic-list">
+  <ol>
+    <li>A létesítmény tűzveszélyességi besorolása (mérsékelten / közepesen / fokozottan tűzveszélyes)</li>
+    <li>A munkahely tűzvédelmi szabályzata, kihelyezett tűzvédelmi intézkedési terv</li>
+    <li>A munkakörhöz kapcsolódó <strong>tűzveszélyes tevékenységek</strong>
+        (hegesztés, vágás, dohányzás, gyúlékony anyagok kezelése)</li>
+    <li>A tűzoltó-készülékek típusai, helye és használati módja
+        (porral oltó, CO₂, hab, vízzel oltó)</li>
+    <li>A tűzjelző és oltóberendezések működése</li>
+    <li>A menekülési útvonalak és a vészkijáratok helye, jelölésük</li>
+    <li><strong>Tűzeset bekövetkezése esetén</strong>:
+      <ul style="margin-top: 1mm;">
+        <li>tűzjelzés a 112 segélyhívón vagy 105-ös tűzoltósági számon</li>
+        <li>jelzés a munkáltatói felelősnek</li>
+        <li>menekülés a kijelölt útvonalon, gyülekezőhelyre</li>
+        <li>a tűzoltóság kiérkezéséig — ha biztonságosan lehetséges —
+            tűzoltó-készülék használatával oltási kísérlet</li>
+      </ul>
+    </li>
+    <li>A munkáltató és a munkavállaló tűzvédelmi felelőssége (Ttv. 22. §)</li>
+    {% if ctx.extras.additional_topics %}
+    {% for t in ctx.extras.additional_topics %}<li>{{ t }}</li>{% endfor %}
+    {% endif %}
+  </ol>
+</div>
+
+<div class="confirmation">
+  <strong>Munkavállalói nyilatkozat:</strong> Aláírásommal igazolom, hogy a
+  fenti tematika szerinti tűzvédelmi oktatáson <strong>részt vettem</strong>,
+  az elhangzottakat <strong>megértettem</strong>, az ezzel kapcsolatos kérdéseimre
+  kielégítő választ kaptam, és <strong>vállalom</strong> a tűzvédelmi
+  szabályok betartását.
+</div>
+
+<p style="font-size: 9pt; color: #555; margin: 4mm 0;">
+  A következő időszakos oktatás esedékessége:
+  <strong>{{ ctx.extras.next_training_due or 'a tárgyévtől számított 1 év múlva' }}</strong>.
+  A jegyzőkönyvet <strong>5 évig</strong> kell megőrizni
+  (54/2014. BM rendelet 22. § (8) bek.).
+</p>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (oktatott)
+  </div>
+  <div class="sig">
+    {{ ctx.extras.trainer_name or 'tűzvédelmi felelős' }}<br>
+    oktató<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Ttv. 1996. évi XXXI. tv. 22. § + 54/2014. (XII. 5.) BM rend. (OTSZ)
+</div>
+</body>
+</html>

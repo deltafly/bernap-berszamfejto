@@ -1,0 +1,45 @@
+{
+  "case_id": "elso_hazasok_csalad",
+  "engine": "pay_run",
+  "title": "Első házasok kedvezménye + 1 gyermek családi kedvezmény",
+  "legal_review_status": "PENDING_EXPERT_SIGNOFF",
+  "notes": [
+    "Teszt cég: Próbacég Logisztika Kft. Dolgozó: Fekete Réka, friss házas,",
+    "1 kedvezményezett gyermek. Az első házasok kedvezménye (33 335 Ft/hó",
+    "adóalap-csökkentés, Szja 29/C §) ÉS az 1 gyermek családi kedvezménye",
+    "együtt — a kedvezmény-alkalmazási sorrendet az engine kezeli.",
+    "Golden = engine-számolt karakterizáció, bérszakértői jóváhagyásig."
+  ],
+  "company": { "name": "Próbacég Logisztika Kft.", "tax_number": "11111111-2-41" },
+  "employee": { "full_name": "Fekete Réka", "birth_date": "1994-03-08" },
+  "tax_constants_year": 2026,
+  "months": [
+    {
+      "period_year": 2026,
+      "period_month": 9,
+      "workdays_in_month": 22,
+      "worked_days": 22,
+      "personal_credits": { "newlywed": true },
+      "family_allowance_eligible_count": 1,
+      "incomes": [
+        { "code": "0100", "name": "Havi alapbér", "amount": 450000 }
+      ],
+      "expected": {
+        "wage_income": "450000.00",
+        "consolidated_income": "450000.00",
+        "consolidated_tax_base": "450000.00",
+        "family_allowance_used": "66670",
+        "newlywed_credit": "33335",
+        "severely_disabled_credit": "0",
+        "total_deductions": "135749.25",
+        "withheld_tax_advance": "52499.25",
+        "pension_contribution": "45000.00",
+        "health_insurance_in_kind": "18000.00",
+        "health_insurance_cash": "13500.00",
+        "labor_market_contribution": "6750.00",
+        "szocho": "58500.00",
+        "net_payable": "314250"
+      }
+    }
+  ]
+}

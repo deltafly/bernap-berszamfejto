@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Számfejtett dolgozók — {{ list.company_name }} — {{ list.label_hu }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 12mm 12mm 12mm 12mm;
+    @bottom-right {
+      content: "Számfejtett dolgozók · " counter(page) "/" counter(pages);
+      font-family: 'IBM Plex Sans', Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #888;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'IBM Plex Sans', Arial, sans-serif;
+    font-size: 8.5pt;
+    color: #1a1a1a;
+    margin: 0;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 5mm;
+    margin-bottom: 5mm;
+  }
+  .header h1 {
+    font-size: 15pt;
+    margin: 0 0 1mm 0;
+    font-weight: 700;
+  }
+  .header .tax-number {
+    font-size: 8.5pt;
+    color: #666;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .header .meta { text-align: right; }
+  .header .meta .doc-type {
+    font-size: 7.5pt;
+    letter-spacing: 1.5pt;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+  }
+  .header .meta .period {
+    font-size: 13pt;
+    font-weight: 700;
+    background: #14532d;
+    color: #fff;
+    padding: 1.5mm 4mm;
+  }
+
+  /* Stats panel */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3mm;
+    margin-bottom: 5mm;
+  }
+  .stat {
+    background: #f4f4f4;
+    border-radius: 1mm;
+    padding: 2.5mm 3mm;
+  }
+  .stat .label {
+    font-size: 6.5pt;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+    color: #666;
+    margin-bottom: 0.5mm;
+  }
+  .stat .value {
+    font-size: 12pt;
+    font-weight: 700;
+  }
+  .stat.accent {
+    background: #14532d;
+    color: #fff;
+  }
+  .stat.accent .label { color: #aaa; }
+
+  /* Lista */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+  }
+  thead { background: #f4f4f4; }
+  th {
+    padding: 2mm 1.5mm;
+    border-bottom: 1.5pt solid #1a1a1a;
+    text-align: right;
+    font-size: 7pt;
+    text-transform: uppercase;
+    letter-spacing: 0.3pt;
+    color: #444;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  th.left { text-align: left; }
+  td {
+    padding: 1.6mm 1.5mm;
+    border-bottom: 1px solid #e5e5e5;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  td.left { text-align: left; }
+  td.pn {
+    font-family: 'JetBrains Mono', monospace;
+    color: #888;
+    font-size: 7pt;
+    width: 10mm;
+  }
+  td.name {
+    font-weight: 600;
+  }
+  td.id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7pt;
+    color: #666;
+    white-space: nowrap;
+  }
+  td.kind {
+    font-size: 7pt;
+    color: #666;
+  }
+  td.method {
+    font-size: 7pt;
+  }
+  td.method.bank { color: #1d4ed8; }
+  td.method.cash { color: #b45309; }
+  td.method.postal { color: #6b21a8; }
+
+  tfoot tr {
+    background: #14532d;
+    color: #fff;
+  }
+  tfoot td {
+    padding: 3mm 1.5mm;
+    font-weight: 700;
+    font-size: 9pt;
+  }
+  tfoot td.left {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+  }
+
+  .footer-info {
+    margin-top: 6mm;
+    padding-top: 3mm;
+    border-top: 1px solid #e5e5e5;
+    font-size: 7pt;
+    color: #888;
+    line-height: 1.5;
+  }
+
+  .signature-area {
+    margin-top: 10mm;
+    display: flex;
+    justify-content: space-between;
+  }
+  .signature-area .sig-block {
+    width: 60mm;
+    border-top: 1px solid #1a1a1a;
+    padding-top: 1.5mm;
+    font-size: 7pt;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div>
+    <h1>{{ list.company_name }}</h1>
+    <div class="tax-number">Adószám: {{ list.company_tax_number }}</div>
+  </div>
+  <div class="meta">
+    <div class="doc-type">SZÁMFEJTETT DOLGOZÓK</div>
+    <div class="period">{{ list.label_hu }}</div>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat accent">
+    <div class="label">Számfejtett</div>
+    <div class="value">{{ list.headcount }} fő</div>
+  </div>
+  <div class="stat">
+    <div class="label">Banki kifizetés</div>
+    <div class="value">{{ list.bank_transfer_count }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">Készpénz</div>
+    <div class="value">{{ list.cash_count }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">Bruttó össz.</div>
+    <div class="value">{{ list.total_gross | money }} Ft</div>
+  </div>
+  <div class="stat">
+    <div class="label">Nettó kifizetésre</div>
+    <div class="value">{{ list.total_net | money }} Ft</div>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th class="left">Törzs</th>
+      <th class="left">Név</th>
+      <th class="left">Adóazon.</th>
+      <th class="left">TAJ</th>
+      <th class="left">Jogviszony</th>
+      <th class="left">Kezdés</th>
+      <th class="left">Kif.mód</th>
+      <th>Bruttó (Ft)</th>
+      <th>Adóalap (Ft)</th>
+      <th>SZJA (Ft)</th>
+      <th>Nettó (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in list.rows %}
+    <tr>
+      <td class="left pn">{{ row.personnel_number }}</td>
+      <td class="left name">{{ row.full_name }}</td>
+      <td class="left id">{{ row.tax_id }}</td>
+      <td class="left id">{{ row.taj }}</td>
+      <td class="left kind">{{ row.employment_kind }}</td>
+      <td class="left kind">
+        {% if row.employment_start %}{{ row.employment_start.strftime("%Y.%m.%d.") }}{% else %}—{% endif %}
+      </td>
+      <td class="left method
+          {% if row.payment_method == 'banki' %}bank
+          {% elif row.payment_method == 'készpénz' %}cash
+          {% else %}postal{% endif %}">
+        {{ row.payment_method }}
+      </td>
+      <td>{{ row.gross_total | money }}</td>
+      <td>{{ row.tax_base | money }}</td>
+      <td>{{ row.szja | money }}</td>
+      <td>{{ row.net_payable | money }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td class="left" colspan="7">ÖSSZESEN ({{ list.headcount }} fő)</td>
+      <td>{{ list.total_gross | money }}</td>
+      <td>—</td>
+      <td>—</td>
+      <td>{{ list.total_net | money }}</td>
+    </tr>
+  </tfoot>
+</table>
+
+<div class="signature-area">
+  <div class="sig-block">Számfejtette</div>
+  <div class="sig-block">HR-felelős</div>
+  <div class="sig-block">Cégszerű aláírás</div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ list.generated_at.strftime("%Y. %m. %d.") }} ·
+  forrás: pay_run_calculation snapshotok · A lista a 2608M-bevallás melléklete
+</div>
+
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Jelenléti ív — {{ report.label_hu }}</title>
+<style>
+@page {
+  size: A4;
+  margin: 14mm 12mm 14mm 12mm;
+  @bottom-right {
+    content: "oldal " counter(page) " / " counter(pages);
+    font-family: 'IBM Plex Sans', Arial, sans-serif;
+    font-size: 8pt;
+    color: #888;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'IBM Plex Sans', Arial, sans-serif;
+  font-size: 9pt;
+  line-height: 1.45;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #1a1a1a;
+  padding-bottom: 4mm;
+  margin-bottom: 5mm;
+}
+.header .left h1 {
+  font-size: 13pt;
+  margin: 0 0 1mm 0;
+  font-weight: 700;
+}
+.header .left .meta {
+  font-size: 8pt;
+  color: #555;
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1.5;
+}
+.header .right {
+  text-align: right;
+}
+.header .right h2 {
+  font-size: 14pt;
+  margin: 0;
+  font-weight: 700;
+}
+.header .right .period {
+  font-size: 11pt;
+  color: #555;
+  margin-top: 1mm;
+}
+
+.legal-ref {
+  font-size: 7.5pt;
+  color: #888;
+  text-align: right;
+  margin: -3mm 0 5mm 0;
+}
+
+.employee-block {
+  margin-bottom: 5mm;
+  page-break-inside: avoid;
+}
+
+.employee-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4mm;
+  margin-bottom: 3mm;
+  font-size: 8.5pt;
+}
+.employee-info .field {
+  flex: 1 1 0;
+  min-width: 40mm;
+}
+.employee-info .label {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+  color: #888;
+  display: block;
+  margin-bottom: 0.5mm;
+}
+.employee-info .value {
+  font-weight: 600;
+}
+
+table.daily {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7.5pt;
+  margin: 2mm 0;
+}
+table.daily th {
+  background: #1a1a1a;
+  color: #fff;
+  padding: 1.5mm 1.5mm;
+  font-size: 6.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.3pt;
+  font-weight: 600;
+  border: 0.5pt solid #1a1a1a;
+}
+table.daily th.center, table.daily td.center { text-align: center; }
+table.daily th.right, table.daily td.right { text-align: right; }
+table.daily td {
+  padding: 1.3mm 1.5mm;
+  border: 0.5pt solid #ccc;
+  font-variant-numeric: tabular-nums;
+}
+table.daily tr.weekend td {
+  background: #f4f4f4;
+  color: #888;
+}
+table.daily tr.vacation td { background: #fef3c7; }
+table.daily tr.sick td { background: #fce7f3; }
+table.daily tr.unauthorized td { background: #fee2e2; }
+table.daily td.cat {
+  text-align: center;
+  font-weight: 700;
+  font-size: 8pt;
+}
+
+.totals-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2mm;
+  margin: 3mm 0;
+  font-size: 8.5pt;
+}
+.totals-grid .stat {
+  background: #f4f4f4;
+  border: 1px solid #ccc;
+  padding: 2mm 2.5mm;
+  text-align: center;
+}
+.totals-grid .stat .label {
+  font-size: 6.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.3pt;
+  color: #555;
+  display: block;
+  margin-bottom: 1mm;
+}
+.totals-grid .stat .value {
+  font-size: 11pt;
+  font-weight: 700;
+}
+.totals-grid .stat.overtime { background: #fef3c7; border-color: #d97706; }
+.totals-grid .stat.overtime .value { color: #92400e; }
+
+.overtime-warning {
+  background: #fef3c7;
+  border-left: 3pt solid #d97706;
+  padding: 2.5mm 4mm;
+  margin: 3mm 0;
+  font-size: 8.5pt;
+}
+.overtime-warning strong { color: #92400e; }
+
+.legend {
+  margin: 3mm 0;
+  font-size: 7.5pt;
+  color: #555;
+  background: #f9f9f9;
+  padding: 2mm 3mm;
+  border: 1px solid #e5e5e5;
+}
+.legend .key {
+  display: inline-block;
+  font-weight: 700;
+  background: #1a1a1a;
+  color: #fff;
+  padding: 0.3mm 1.5mm;
+  border-radius: 2px;
+  margin: 0 1mm 0 2mm;
+  font-size: 7pt;
+}
+
+.signatures {
+  margin-top: 8mm;
+  display: flex;
+  justify-content: space-between;
+  page-break-inside: avoid;
+}
+.signatures .sig {
+  width: 45mm;
+  border-top: 1px solid #1a1a1a;
+  padding-top: 1.5mm;
+  font-size: 7pt;
+  color: #555;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+}
+
+.footer-info {
+  margin-top: 5mm;
+  padding-top: 2mm;
+  border-top: 1px solid #e5e5e5;
+  font-size: 7pt;
+  color: #888;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+{% for emp in report.employees %}
+<div class="employee-block">
+
+  <div class="header">
+    <div class="left">
+      <h1>{{ report.company_name }}</h1>
+      <div class="meta">
+        {% if report.company_address %}{{ report.company_address }}<br>{% endif %}
+        Adószám: {{ report.company_tax_number }}
+      </div>
+    </div>
+    <div class="right">
+      <h2>JELENLÉTI ÍV</h2>
+      <div class="period">{{ report.label_hu }}</div>
+    </div>
+  </div>
+  <div class="legal-ref">Mt. (2012. évi I. tv.) 134. § alapján</div>
+
+  <div class="employee-info">
+    <div class="field">
+      <span class="label">Munkavállaló</span>
+      <span class="value">{{ emp.full_name }}</span>
+    </div>
+    {% if emp.personnel_number %}
+    <div class="field">
+      <span class="label">Törzsszám</span>
+      <span class="value">{{ emp.personnel_number }}</span>
+    </div>
+    {% endif %}
+    {% if emp.job_title %}
+    <div class="field">
+      <span class="label">Munkakör</span>
+      <span class="value">{{ emp.job_title }}</span>
+    </div>
+    {% endif %}
+    <div class="field">
+      <span class="label">Heti munkaidő</span>
+      <span class="value">{{ emp.weekly_hours }} óra</span>
+    </div>
+    <div class="field">
+      <span class="label">Napi munkaidő</span>
+      <span class="value">{{ emp.daily_hours }} óra</span>
+    </div>
+  </div>
+
+  <table class="daily">
+    <thead>
+      <tr>
+        <th class="center" style="width: 10mm;">Nap</th>
+        <th class="center" style="width: 8mm;">Hét</th>
+        <th class="center" style="width: 12mm;">Érkezés</th>
+        <th class="center" style="width: 12mm;">Távozás</th>
+        <th class="right" style="width: 16mm;">Ledolg. óra</th>
+        <th class="right" style="width: 14mm;">Túlóra</th>
+        <th class="center" style="width: 10mm;">Jelölés</th>
+        <th>Megjegyzés</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for day in emp.days %}
+      <tr class="{% if day.category.value == 'PI' %}weekend{% elif day.category.value == 'SZ' %}vacation{% elif day.category.value in ['BSZ','T'] %}sick{% elif day.category.value == 'IT' %}unauthorized{% endif %}">
+        <td class="center">{{ day.day_date.strftime('%m. %d.') }}</td>
+        <td class="center">{{ day.day_of_week }}</td>
+        <td class="center">{{ day.clock_in | fmt_time }}</td>
+        <td class="center">{{ day.clock_out | fmt_time }}</td>
+        <td class="right">{{ day.worked_hours | fmt_hours }}</td>
+        <td class="right">{{ day.overtime_hours | fmt_hours }}</td>
+        <td class="cat">{{ day.category.value }}</td>
+        <td>{{ day.note }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="legend">
+    <strong>Jelölések:</strong>
+    <span class="key">D</span>dolgozott
+    <span class="key">SZ</span>szabadság
+    <span class="key">BSZ</span>betegszabadság
+    <span class="key">T</span>táppénz
+    <span class="key">IT</span>igazolatlan
+    <span class="key">PI</span>pihenőnap
+  </div>
+
+  <div class="totals-grid">
+    <div class="stat">
+      <span class="label">Ledolg. nap</span>
+      <span class="value">{{ emp.days_worked }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Szabadság</span>
+      <span class="value">{{ emp.days_vacation }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Betegszab/Táppénz</span>
+      <span class="value">{{ emp.days_sick }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Igazolatlan</span>
+      <span class="value">{{ emp.days_unauthorized }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Ledolg. óra</span>
+      <span class="value">{{ emp.total_worked_hours | fmt_hours }}</span>
+    </div>
+    <div class="stat overtime">
+      <span class="label">Havi túlóra</span>
+      <span class="value">{{ emp.total_overtime_hours | fmt_hours }}</span>
+    </div>
+  </div>
+
+  {% if emp.ytd_overtime_hours > 0 %}
+  <div class="overtime-warning">
+    <strong>Éves túlóra ({{ report.period_year }}):</strong> {{ emp.ytd_overtime_hours | fmt_hours }} óra ·
+    <strong>Mt. 109. §</strong> szerinti felső határ:
+    <strong>250 óra</strong> alapeset · <strong>300 óra</strong> kollektív szerződéssel ·
+    <strong>+150 óra</strong> önként vállalt rendkívüli munkaidő (ÖRM) keretmegállapodással
+    {% if emp.ytd_overtime_hours > 200 %}
+      · <span style="color: #b91c1c; font-weight: 700;">⚠ közel a 250 órás kerethez!</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="signatures">
+    <div class="sig">
+      {{ emp.full_name }}<br>
+      munkavállaló
+    </div>
+    <div class="sig">
+      közvetlen vezető
+    </div>
+    <div class="sig">
+      HR-felelős
+    </div>
+    <div class="sig">
+      {{ report.company_representative or 'cégszerű aláírás' }}<br>
+      <span style="font-size: 6pt; text-transform: none;">P. H.</span>
+    </div>
+  </div>
+
+</div>
+{% endfor %}
+
+<div class="footer-info">
+  Mt. 134. § (2) bek. szerint a munkáltató köteles a munkaidő-nyilvántartást
+  a tárgyhónap utolsó napjától számított 3 évig megőrizni. ·
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ report.generated_at.strftime('%Y. %m. %d.') }}
+</div>
+
+</body>
+</html>

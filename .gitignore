@@ -1,0 +1,40 @@
+# Build / generated artifacts — regenerable from source
+.venv/
+node_modules/
+.next/
+package-lock.json
+tsconfig.tsbuildinfo
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+__pycache__/
+*.pyc
+.coverage
+htmlcov/
+
+# Generated archives — don't commit binaries
+*.zip
+*.tar.gz
+*.tgz
+
+# Local environment
+.env
+.env.local
+.env.*.local
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Editor temp files
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Secret files — never commit (added 2026-05-24 after .env.bak.pre-cors near-miss)
+.env.*
+*.env
+*.env.bak.*
+deploy/ssl/

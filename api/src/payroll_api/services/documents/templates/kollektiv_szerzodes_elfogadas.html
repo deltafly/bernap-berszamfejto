@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Kollektív szerződés elfogadása — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+.acknowledgment { background: #f0fdf4; border-left: 3pt solid #166534;
+                    padding: 4mm 5mm; margin: 5mm 0; font-size: 9.5pt; line-height: 1.55; }
+.acknowledgment strong { color: #14532d; }
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">KOLLEKTÍV SZERZŐDÉS</div>
+</div>
+
+<h1 class="doc-title">NYILATKOZAT<br>a kollektív szerződés megismeréséről és elfogadásáról</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  Mt. (2012. évi I. tv.) 277. § alapján
+</p>
+
+<div class="data-block">
+  <div class="row"><div class="label">Munkavállaló:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  {% if ctx.employee.personnel_number %}
+  <div class="row"><div class="label">Törzsszám:</div>
+    <div class="value mono">{{ ctx.employee.personnel_number }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Munkakör:</div>
+    <div class="value">{{ ctx.employment.job_title or '...' }}</div></div>
+  <div class="row"><div class="label">Jogviszony kezdete:</div>
+    <div class="value">{{ ctx.employment.start_date.strftime("%Y. %m. %d.") if ctx.employment.start_date else '...' }}</div></div>
+</div>
+
+<p>
+  Alulírott <strong>{{ ctx.employee.full_name }}</strong> kijelentem, hogy a
+  munkáltatómnál — <strong>{{ ctx.company.name }}</strong> — hatályban lévő
+  <strong>kollektív szerződést</strong> a munkaviszonyom létesítésekor / a
+  jelen nyilatkozat aláírása előtt:
+</p>
+
+<ul style="font-size: 9.5pt; margin: 3mm 0;">
+  <li>kézhez vettem;</li>
+  <li>elolvastam és megismertem;</li>
+  <li>az abban foglalt rendelkezéseket — a hatályos jogszabályokkal és
+      az egyéni munkaszerződésemmel együtt — magamra nézve kötelezőnek
+      ismerem el (Mt. 277. § (3) bek.).</li>
+</ul>
+
+<p>
+  Tudomásul veszem, hogy a kollektív szerződés az alábbi főbb területeken
+  tartalmaz a törvénytől eltérő, a munkavállalókra előnyösebb rendelkezéseket
+  (jellegzetesen):
+</p>
+<ul style="font-size: 9pt; margin: 2mm 0;">
+  <li>munkaidő-beosztás, munkarend, túlóra-keret;</li>
+  <li>szabadság-mértékek, pótszabadságok;</li>
+  <li>bérpótlékok (műszakpótlék, hétvégi pótlék stb.);</li>
+  <li>jutalmazás, prémium-kifizetési feltételek;</li>
+  <li>jogviszony-megszüntetés szabályai (felmondási idő, végkielégítés);</li>
+  <li>kollektív munkaügyi vita rendezése.</li>
+</ul>
+
+{% if ctx.extras.collective_agreement_version %}
+<p style="font-size: 9pt;">
+  <strong>Megismert kollektív szerződés verzió-szám:</strong>
+  {{ ctx.extras.collective_agreement_version }}
+  ({{ ctx.extras.collective_agreement_date or '...' }} hatállyal).
+</p>
+{% endif %}
+
+<div class="acknowledgment">
+  <strong>Tudomásul veszem továbbá:</strong>
+  <ul style="margin: 2mm 0 0 0;">
+    <li>A kollektív szerződés módosítása esetén az új változatot a HR-osztálytól
+        kérni jogom van; az új változat aláírása új nyilatkozatra köteles.</li>
+    <li>A kollektív szerződésben foglalt vitás kérdésekben elsősorban a
+        szakszervezeti képviselő (üzemi tanács) felé fordulhatok.</li>
+    <li>A kollektív szerződés érvényessége a munkaviszony időtartamára
+        szól; megszűnése után a Mt. általános rendelkezései alkalmazandóak.</li>
+  </ul>
+</div>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (nyilatkozó)
+  </div>
+  <div class="sig">
+    {% if ctx.company.representative_name %}{{ ctx.company.representative_name }}<br>{% endif %}
+    munkáltatói képviselő<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Mt. 2012. évi I. tv. 277. §
+</div>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>NAV adó-átutalási bizonylat — {{ summary.company_name }} — {{ summary.label_hu }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 14mm 14mm 14mm;
+    @bottom-right {
+      content: "NAV-átutalási bizonylat · " counter(page) "/" counter(pages);
+      font-family: 'IBM Plex Sans', Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #888;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'IBM Plex Sans', Arial, sans-serif;
+    font-size: 9.5pt;
+    color: #1a1a1a;
+    margin: 0;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 6mm;
+    margin-bottom: 6mm;
+  }
+  .header h1 {
+    font-size: 16pt;
+    margin: 0 0 1mm 0;
+    font-weight: 700;
+  }
+  .header .tax-number {
+    font-size: 9pt;
+    color: #666;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .header .meta {
+    text-align: right;
+  }
+  .header .meta .doc-type {
+    font-size: 8pt;
+    letter-spacing: 1.5pt;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+  }
+  .header .meta .period {
+    font-size: 14pt;
+    font-weight: 700;
+    background: #0c4a6e;
+    color: #fff;
+    padding: 1.5mm 4mm;
+  }
+
+  .deadline-banner {
+    background: #fef3c7;
+    border-left: 3pt solid #d97706;
+    padding: 3mm 4mm;
+    margin-bottom: 6mm;
+    font-size: 10pt;
+  }
+  .deadline-banner strong {
+    color: #92400e;
+  }
+  .deadline-banner .date {
+    font-weight: 700;
+    font-size: 12pt;
+    color: #92400e;
+  }
+
+  .info-line {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6mm;
+    padding: 3mm 4mm;
+    background: #f4f4f4;
+    border-radius: 1mm;
+    font-size: 9pt;
+  }
+  .info-line .item {
+    display: flex;
+    flex-direction: column;
+  }
+  .info-line .label {
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+    color: #666;
+    margin-bottom: 0.3mm;
+  }
+  .info-line .value {
+    font-size: 11pt;
+    font-weight: 600;
+  }
+
+  /* Tételek táblája */
+  table.items {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+  thead { background: #f4f4f4; }
+  thead th {
+    padding: 2.5mm 2mm;
+    border-bottom: 1.5pt solid #1a1a1a;
+    text-align: right;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.3pt;
+    color: #444;
+    font-weight: 600;
+  }
+  thead th.left { text-align: left; }
+  tbody td {
+    padding: 4mm 2mm;
+    border-bottom: 1px solid #e5e5e5;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  tbody td.left { text-align: left; }
+  /* Kizárólag a numerikus oszlopokon nowrap */
+  td.col-base, td.col-amount, td.rate, tfoot td.col-amount {
+    white-space: nowrap;
+  }
+  td.account {
+    white-space: nowrap;
+  }
+  td.code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9pt;
+    color: #666;
+    width: 12mm;
+  }
+  td.tax-name {
+    font-weight: 600;
+  }
+  td.account {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5pt;
+    color: #0c4a6e;
+    width: 38mm;
+  }
+  td.rate {
+    width: 14mm;
+    color: #666;
+  }
+  td.amount {
+    font-weight: 700;
+    font-size: 11pt;
+    width: 32mm;
+  }
+
+  tfoot tr.total-row {
+    background: #0c4a6e;
+    color: #fff;
+  }
+  tfoot td {
+    padding: 4mm 2mm;
+    font-weight: 700;
+    font-size: 11pt;
+    white-space: nowrap;
+  }
+  tfoot td.left {
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+  }
+
+  /* Az alap és fizetendő oszlopok kompaktabb szélességgel */
+  th.col-base, td.col-base { width: 22mm; }
+  th.col-amount, td.col-amount { width: 28mm; }
+
+  /* Burden-bontás */
+  .burden-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    margin-top: 6mm;
+  }
+  .burden-card {
+    border: 1px solid #e5e5e5;
+    border-radius: 1mm;
+    padding: 4mm;
+  }
+  .burden-card .label {
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+    color: #666;
+    margin-bottom: 1mm;
+  }
+  .burden-card .desc {
+    font-size: 8pt;
+    color: #888;
+    margin-bottom: 2mm;
+  }
+  .burden-card .value {
+    font-size: 13pt;
+    font-weight: 700;
+  }
+
+  .signature-area {
+    margin-top: 12mm;
+    display: flex;
+    justify-content: space-between;
+  }
+  .signature-area .sig-block {
+    width: 70mm;
+    border-top: 1px solid #1a1a1a;
+    padding-top: 2mm;
+    font-size: 8pt;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+    text-align: center;
+  }
+
+  .footer-info {
+    margin-top: 8mm;
+    padding-top: 4mm;
+    border-top: 1px solid #e5e5e5;
+    font-size: 8pt;
+    color: #666;
+    line-height: 1.5;
+  }
+  .footer-info .legal {
+    color: #888;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div>
+    <h1>{{ summary.company_name }}</h1>
+    <div class="tax-number">Adószám: {{ summary.company_tax_number }}</div>
+  </div>
+  <div class="meta">
+    <div class="doc-type">NAV ADÓ-ÁTUTALÁSI BIZONYLAT</div>
+    <div class="period">{{ summary.label_hu }}</div>
+  </div>
+</header>
+
+<div class="deadline-banner">
+  <strong>BEVALLÁSI ÉS FIZETÉSI HATÁRIDŐ:</strong>
+  <span class="date">{{ summary.deadline.strftime("%Y. %m. %d.") }}</span>
+  &mdash; a 2608M bevallás benyújtása és az adó-átutalások határideje
+</div>
+
+<div class="info-line">
+  <div class="item">
+    <div class="label">Időszak</div>
+    <div class="value">{{ summary.label_hu }}</div>
+  </div>
+  <div class="item">
+    <div class="label">Számfejtett dolgozók</div>
+    <div class="value">{{ summary.headcount }} fő</div>
+  </div>
+  <div class="item">
+    <div class="label">Bizonylat-dátum</div>
+    <div class="value">{{ summary.deadline.strftime("%Y. %m. %d.") }}</div>
+  </div>
+</div>
+
+<table class="items">
+  <thead>
+    <tr>
+      <th class="left">Adónem</th>
+      <th class="left">Megnevezés</th>
+      <th class="left">NAV-számlaszám</th>
+      <th>Mértékkulcs</th>
+      <th class="col-base">Alap (Ft)</th>
+      <th class="col-amount">Fizetendő (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for line in summary.lines %}
+    <tr>
+      <td class="left code">{{ line.item.code }}</td>
+      <td class="left tax-name">{{ line.item.name }}</td>
+      <td class="left account">{{ line.item.account }}</td>
+      <td class="rate">{{ line.rate_percent }}%</td>
+      <td class="col-base">{{ line.base_amount | money }}</td>
+      <td class="amount col-amount">{{ line.amount | money }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr class="total-row">
+      <td class="left" colspan="5">ÖSSZES NAV-FIZETÉS</td>
+      <td class="col-amount">{{ summary.total_amount | money }} Ft</td>
+    </tr>
+  </tfoot>
+</table>
+
+<div class="burden-grid">
+  <div class="burden-card">
+    <div class="label">Munkavállalói teher (levont)</div>
+    <div class="desc">SZJA-előleg + TB-járulék — a dolgozók nettójából levonva, a cég utalja a NAV-nak</div>
+    <div class="value">{{ summary.employee_burden | money }} Ft</div>
+  </div>
+  <div class="burden-card">
+    <div class="label">Munkáltatói teher</div>
+    <div class="desc">Szociális hozzájárulási adó — a cég saját kötelezettsége</div>
+    <div class="value">{{ summary.employer_burden | money }} Ft</div>
+  </div>
+</div>
+
+<div class="signature-area">
+  <div class="sig-block">Számfejtette</div>
+  <div class="sig-block">Cégszerű aláírás</div>
+</div>
+
+<div class="footer-info">
+  <p>
+    Az itt szereplő összegek megegyeznek a NAV-hoz {{ summary.deadline.strftime("%Y. %m. %d.") }}-ig
+    benyújtandó <strong>2608M havi adó-, járulék- és egyéb adatszolgáltatási bevallás</strong>
+    cég-szintű összesítésével. Az átutalásokat adónem-kódonként külön-külön kell teljesíteni.
+  </p>
+  <p class="legal">
+    Generálta: Bérszámfejtő SaaS · v0.1 · adatok a pay_run snapshotokból ·
+    NAV-számlaszámok 2026.01.01-től érvényesek
+  </p>
+</div>
+
+</body>
+</html>

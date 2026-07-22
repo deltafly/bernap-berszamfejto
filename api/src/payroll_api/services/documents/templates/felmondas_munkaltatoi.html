@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Felmondási értesítő (munkáltatói) — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+.warning-banner {
+  background: #fee2e2;
+  border-left: 3pt solid #b91c1c;
+  padding: 3mm 5mm;
+  margin: 4mm 0 6mm 0;
+  font-size: 9.5pt;
+  line-height: 1.5;
+}
+.warning-banner strong { color: #7f1d1d; }
+
+.notice-box {
+  background: #fef3c7;
+  border-left: 3pt solid #d97706;
+  padding: 4mm 5mm;
+  margin: 5mm 0;
+  font-size: 9.5pt;
+  line-height: 1.55;
+}
+.notice-box strong { color: #92400e; }
+
+.legal-list {
+  margin: 3mm 0 4mm 0;
+  font-size: 9.5pt;
+}
+.legal-list li {
+  margin-bottom: 1.5mm;
+}
+
+.right-of-rebuttal {
+  border: 1px solid #1a1a1a;
+  padding: 4mm 5mm;
+  margin: 6mm 0 4mm 0;
+  font-size: 9pt;
+  background: #f9f9f9;
+}
+.right-of-rebuttal h3 {
+  margin: 0 0 2mm 0;
+  font-size: 10pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+      {% if ctx.company.company_registration_number %}
+        · Cgsz.: {{ ctx.company.company_registration_number }}
+      {% endif %}
+    </div>
+  </div>
+  <div class="right">FELMONDÁSI ÉRTESÍTŐ</div>
+</div>
+
+<h1 class="doc-title">FELMONDÁSI ÉRTESÍTŐ</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  Mt. (2012. évi I. tv.) 65–66. § és 69. § szerint
+</p>
+
+<div class="warning-banner">
+  <strong>Címzett:</strong> {{ ctx.employee.full_name }}{% if ctx.employee.address %}, lakcíme: {{ ctx.employee.address }}{% endif %}
+</div>
+
+<p>
+  Tisztelt <strong>{{ ctx.employee.full_name }}</strong>!
+</p>
+
+<p>
+  Cégünk, a <strong>{{ ctx.company.name }}</strong> mint munkáltató jelen iratban
+  bejelenti, hogy a köztünk
+  {% if ctx.employment.start_date %}{{ ctx.employment.start_date.strftime("%Y. %m. %d.") }}-tól{% endif %}
+  fennálló <strong>{{ ctx.employment.kind }}</strong> jogviszonyt
+  a <strong>Munka Törvénykönyvének (2012. évi I. tv.) 65. § (1) bekezdése</strong> alapján
+  <strong>felmondja</strong>.
+</p>
+
+<h2 class="section">A felmondás indoka</h2>
+
+<p>
+  {% if ctx.extras.termination_reason %}
+    {{ ctx.extras.termination_reason }}
+  {% else %}
+    <em>(A felmondás indokát itt kell megfogalmazni — Mt. 66. § (1) bek. szerint
+    valós, okszerű és világos indok kell, kivéve a határozatlan idejű
+    foglalkoztatás esetén a védett kor előtti munkavállaló vonatkozásában
+    a működéssel összefüggő ok.)</em>
+  {% endif %}
+</p>
+
+{% if ctx.extras.detailed_reasoning %}
+<p>
+  <strong>Részletes indokolás:</strong> {{ ctx.extras.detailed_reasoning }}
+</p>
+{% endif %}
+
+<h2 class="section">Felmondási idő (Mt. 69. §)</h2>
+
+<p>
+  A munkaviszony kezdete óta eltelt idő alapján
+  {% if ctx.extras.notice_period_days %}
+    a felmondási idő <strong>{{ ctx.extras.notice_period_days }} nap</strong>.
+  {% else %}
+    a felmondási idő az Mt. 69. § szerint kerül megállapításra
+    (3 év alatti foglalkoztatás esetén 30 nap, ezt követően a foglalkoztatás
+    idejétől függően legfeljebb 90 napig).
+  {% endif %}
+</p>
+
+<div class="notice-box">
+  <strong>A jogviszony megszűnésének napja:</strong>
+  {% if ctx.extras.termination_date %}
+    <span style="font-size: 11pt; font-weight: 700;">{{ ctx.extras.termination_date }}</span>
+  {% else %}
+    a felmondási idő letelte
+  {% endif %}<br>
+  {% if ctx.extras.last_work_day %}
+    <strong>Utolsó munkavégzéssel töltött nap:</strong> {{ ctx.extras.last_work_day }}<br>
+  {% endif %}
+  {% if ctx.extras.notice_period_paid %}
+    A felmondási idő teljes vagy részleges idejére a munkáltató
+    <strong>felmenti a munkavégzés alól</strong>, ezen időre a munkavállalót
+    távolléti díj illeti meg (Mt. 70. § (3) bek.).
+  {% endif %}
+</div>
+
+<h2 class="section">A munkaviszony megszűnésekor megillető járandóságok</h2>
+
+<ol class="legal-list">
+  <li>
+    <strong>Időarányos szabadság-megváltás</strong> a ki nem adott
+    szabadnapokra (Mt. 125. §).
+  </li>
+  <li>
+    <strong>Felmondási idő alatti munkabér</strong>, illetve munkavégzés
+    alóli felmentés esetén a <strong>távolléti díj</strong>.
+  </li>
+  <li>
+    <strong>Végkielégítés</strong> a foglalkoztatás idejétől függően
+    (Mt. 77. §): legalább 3 év után 1 havi, legalább 5 év után 2 havi,
+    10 év után 3 havi, 15 év után 4 havi, 20 év után 5 havi, 25 év után
+    6 havi átlagkereset (működéssel összefüggő ok esetén jár).
+  </li>
+  <li>
+    Az utolsó munkanapot követő legkésőbb 5. munkanapon a fenti összegek
+    a munkavállaló számára kifizetésre, valamint a kötelezően kiadandó
+    iratok (kilépő igazolás, jövedelemigazolás, TB-igazolás) átadásra
+    kerülnek (Mt. 80. §).
+  </li>
+</ol>
+
+<div class="right-of-rebuttal">
+  <h3>Jogorvoslati lehetőség</h3>
+  Jelen felmondás ellen a munkavállaló — a kézhezvételtől számított
+  <strong>30 napon belül</strong> — bírósághoz fordulhat (Mt. 287. §).
+  A keresetindítás határideje jogvesztő. A munkavégzés alóli felmentés és
+  a járandóságok kifizetése ettől függetlenül teljesítendő.
+</div>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {% if ctx.company.representative_name %}{{ ctx.company.representative_name }}<br>{% endif %}
+    munkáltató<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (átvettem)<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">dátum: ............................</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Mt. 2012. évi I. tv. 65–66. §, 69. § szerint
+</div>
+
+</body>
+</html>

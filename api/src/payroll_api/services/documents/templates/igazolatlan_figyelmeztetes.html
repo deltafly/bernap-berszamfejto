@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Igazolatlan távollét — figyelmeztetés — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+.warning-banner {
+  background: #fee2e2; border-left: 3pt solid #b91c1c;
+  padding: 5mm 6mm; margin: 5mm 0;
+}
+.warning-banner strong { color: #7f1d1d; }
+.warning-banner h2 { color: #7f1d1d; margin: 0 0 2mm 0; font-size: 12pt; }
+
+.absence-table {
+  width: 100%; border-collapse: collapse; font-size: 9pt; margin: 3mm 0;
+}
+.absence-table th {
+  background: #1a1a1a; color: #fff; padding: 2.5mm; text-align: left;
+  font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.3pt;
+}
+.absence-table td {
+  border: 0.5pt solid #ccc; padding: 2.2mm; font-variant-numeric: tabular-nums;
+}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">FIGYELMEZTETÉS</div>
+</div>
+
+<h1 class="doc-title">ÍRÁSOS FIGYELMEZTETÉS<br>igazolatlan távollét miatt</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  Mt. (2012. évi I. tv.) 56. § és 78. § alapján
+</p>
+
+<div class="data-block">
+  <div class="row"><div class="label">Címzett:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  {% if ctx.employee.address %}
+  <div class="row"><div class="label">Lakcím:</div>
+    <div class="value">{{ ctx.employee.address }}</div></div>
+  {% endif %}
+  {% if ctx.employee.personnel_number %}
+  <div class="row"><div class="label">Törzsszám:</div>
+    <div class="value mono">{{ ctx.employee.personnel_number }}</div></div>
+  {% endif %}
+</div>
+
+<p>Tisztelt <strong>{{ ctx.employee.full_name }}</strong>!</p>
+
+<p>
+  Munkáltatóként tájékoztatjuk, hogy a tárgyhónapban <strong>igazolatlanul
+  távol maradt</strong> a munkahelyéről az alábbi napokon:
+</p>
+
+{% if ctx.extras.absent_days %}
+<table class="absence-table">
+  <thead>
+    <tr>
+      <th>Sorsz.</th>
+      <th>Dátum</th>
+      <th>A nap típusa</th>
+      <th>Megjegyzés</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for d in ctx.extras.absent_days %}
+    <tr>
+      <td>{{ loop.index }}.</td>
+      <td><strong>{{ d.date }}</strong></td>
+      <td>{{ d.day_type or 'munkanap' }}</td>
+      <td>{{ d.note or '—' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p style="font-size: 9.5pt;">
+  Az igazolatlan távollét időtartama összesen
+  <strong>{{ ctx.extras.absent_days | length }} munkanap</strong>.
+</p>
+{% else %}
+<p style="color: #888;">(A távollét napjai itt felsorolandók — extras.absent_days)</p>
+{% endif %}
+
+<div class="warning-banner">
+  <h2>FIGYELMEZTETÉS</h2>
+  <p style="margin: 0;">
+    A fenti napokra vonatkozóan a munkavégzési kötelezettség alóli mentesülését
+    semmilyen igazolással nem támasztotta alá (orvosi igazolás, hatósági idézés,
+    közeli hozzátartozó halála stb.). <strong>Felhívjuk figyelmét</strong>,
+    hogy az igazolatlan távollét:
+  </p>
+  <ul style="margin: 2mm 0 0 0; font-size: 9pt;">
+    <li>az érintett napokra <strong>bér nem jár</strong> (Mt. 146. § (3) bek.);</li>
+    <li>a munkaviszony <strong>azonnali hatályú felmondás</strong> alapját
+        képezheti (Mt. 78. § (1) b) pont) — ha a munkavállaló a munkaviszonyból
+        származó lényeges kötelezettségét jelentős mértékben megszegi;</li>
+    <li>a folyamatos igazolatlan távollét a társadalombiztosítási
+        jogviszony megszakadásához vezethet.</li>
+  </ul>
+</div>
+
+<h2 class="section">Felszólítás</h2>
+
+<p>
+  Felszólítjuk Önt, hogy a jelen figyelmeztetés kézhezvételétől számított
+  <strong>{{ ctx.extras.response_deadline_days or 3 }} munkanapon belül</strong>:
+</p>
+<ol>
+  <li>a fenti napok távollétét hitelt érdemlően <strong>igazolja</strong>
+      (orvosi igazolás, hatósági okmány stb.); vagy</li>
+  <li>jelenjen meg a munkahelyén és állítsa helyre a munkavégzési
+      kötelezettséget; vagy</li>
+  <li>nyújtson be írásos magyarázatot a HR-osztályra.</li>
+</ol>
+
+<p>
+  Amennyiben az említett határidőn belül a fenti intézkedések egyikét sem
+  teszi meg, <strong>az Mt. 78. § (1) b) pontja alapján</strong> azonnali
+  hatályú felmondás alkalmazását kezdeményezzük.
+</p>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {% if ctx.company.representative_name %}{{ ctx.company.representative_name }}<br>{% endif %}
+    munkáltató<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (átvettem)<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">dátum: ............................</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Mt. 2012. évi I. tv. 56. §, 78. § (1) b)
+</div>
+</body>
+</html>

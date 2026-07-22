@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Kilépő igazolás — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+.exit-banner {
+  background: #fef2f2;
+  border-left: 3pt solid #b91c1c;
+  padding: 3mm 5mm;
+  margin: 4mm 0 6mm 0;
+  font-size: 9pt;
+}
+.exit-banner strong { color: #991b1b; }
+
+.ytd-summary {
+  background: #f4f4f4;
+  padding: 4mm 5mm;
+  margin: 4mm 0;
+  border-radius: 1mm;
+  font-size: 9.5pt;
+}
+.ytd-summary .row {
+  display: flex;
+  justify-content: space-between;
+  padding: 1mm 0;
+  border-bottom: 1px dotted #ccc;
+}
+.ytd-summary .row:last-child { border-bottom: none; }
+.ytd-summary .label { color: #555; }
+.ytd-summary .value { font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+      {% if ctx.company.company_registration_number %}
+        · Cgsz.: {{ ctx.company.company_registration_number }}
+      {% endif %}
+    </div>
+  </div>
+  <div class="right">{{ ctx.document_type.label_hu }}</div>
+</div>
+
+<h1 class="doc-title">KILÉPŐ IGAZOLÁS</h1>
+
+<p style="text-align: center; margin-bottom: 4mm; font-size: 9pt; color: #555;">
+  Mt. 80. § (1)–(2) bek. szerinti igazolás a munkaviszony megszűnéséről
+</p>
+
+<div class="exit-banner">
+  <strong>FIGYELEM:</strong> Ezt az igazolást a kilépő dolgozó köteles átadni az új
+  munkáltatójának. Az igazolás az új jogviszony létesítésének előfeltétele,
+  illetve a NAV adatszolgáltatáshoz szükséges.
+</div>
+
+<p style="text-align: center; margin: 6mm 0 4mm 0;">
+  <strong>{{ ctx.company.name }}</strong> mint munkáltató igazolja, hogy
+</p>
+
+<div class="data-block">
+  <div class="row">
+    <div class="label">Munkavállaló neve:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div>
+  </div>
+  {% if ctx.employee.birth_name and ctx.employee.birth_name != ctx.employee.full_name %}
+  <div class="row">
+    <div class="label">Születési név:</div>
+    <div class="value">{{ ctx.employee.birth_name }}</div>
+  </div>
+  {% endif %}
+  {% if ctx.employee.birth_place or ctx.employee.birth_date %}
+  <div class="row">
+    <div class="label">Születési hely, idő:</div>
+    <div class="value">
+      {% if ctx.employee.birth_place %}{{ ctx.employee.birth_place }}{% endif %}{% if ctx.employee.birth_date %}, {{ ctx.employee.birth_date.strftime("%Y. %m. %d.") }}{% endif %}
+    </div>
+  </div>
+  {% endif %}
+  {% if ctx.employee.mother_name %}
+  <div class="row">
+    <div class="label">Anyja neve:</div>
+    <div class="value">{{ ctx.employee.mother_name }}</div>
+  </div>
+  {% endif %}
+  <div class="row">
+    <div class="label">Adóazonosító jel:</div>
+    <div class="value mono">{{ ctx.employee.tax_id }}</div>
+  </div>
+  <div class="row">
+    <div class="label">TAJ-szám:</div>
+    <div class="value mono">{{ ctx.employee.taj | taj_format }}</div>
+  </div>
+</div>
+
+<h2 class="section">A megszűnt jogviszony adatai</h2>
+
+<div class="data-block">
+  <div class="row">
+    <div class="label">Jogviszony típusa:</div>
+    <div class="value">{{ ctx.employment.kind }}</div>
+  </div>
+  <div class="row">
+    <div class="label">Jogviszony kezdete:</div>
+    <div class="value">
+      {% if ctx.employment.start_date %}{{ ctx.employment.start_date.strftime("%Y. %m. %d.") }}{% endif %}
+    </div>
+  </div>
+  <div class="row">
+    <div class="label">Jogviszony megszűnése:</div>
+    <div class="value">
+      {% if ctx.employment.end_date %}<strong style="color: #991b1b;">{{ ctx.employment.end_date.strftime("%Y. %m. %d.") }}</strong>{% else %}— (még folyamatban){% endif %}
+    </div>
+  </div>
+  {% if ctx.extras.last_work_day %}
+  <div class="row">
+    <div class="label">Utolsó munkanap:</div>
+    <div class="value">{{ ctx.extras.last_work_day }}</div>
+  </div>
+  {% endif %}
+  {% if ctx.extras.termination_reason %}
+  <div class="row">
+    <div class="label">Megszűnés jogcíme:</div>
+    <div class="value">{{ ctx.extras.termination_reason }}</div>
+  </div>
+  {% endif %}
+  {% if ctx.employment.weekly_hours %}
+  <div class="row">
+    <div class="label">Heti munkaidő volt:</div>
+    <div class="value">{{ ctx.employment.weekly_hours }} óra</div>
+  </div>
+  {% endif %}
+</div>
+
+{% if ctx.pay_history %}
+<h2 class="section">Tárgyévi (YTD) jövedelem-összesítés</h2>
+
+<div class="ytd-summary">
+  <div class="row">
+    <span class="label">Összes bruttó jövedelem ({{ ctx.pay_history | length }} hónap):</span>
+    <span class="value">{{ ctx.total_pay_history_gross | money }} Ft</span>
+  </div>
+  <div class="row">
+    <span class="label">Összes nettó kifizetés:</span>
+    <span class="value">{{ ctx.total_pay_history_net | money }} Ft</span>
+  </div>
+</div>
+
+<table class="pay-history">
+  <thead>
+    <tr>
+      <th class="left">Időszak</th>
+      <th>Bruttó (Ft)</th>
+      <th>Nettó (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in ctx.pay_history %}
+    <tr>
+      <td class="left">{{ p.label_hu }}</td>
+      <td>{{ p.gross_total | money }}</td>
+      <td>{{ p.net_payable | money }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td class="left">ÖSSZESEN</td>
+      <td>{{ ctx.total_pay_history_gross | money }}</td>
+      <td>{{ ctx.total_pay_history_net | money }}</td>
+    </tr>
+  </tfoot>
+</table>
+{% endif %}
+
+<div class="statement-box">
+  <p style="margin: 0;">
+    Igazoljuk továbbá, hogy a fenti munkavállalóval szemben
+    <strong>nem áll fenn lejárt tartozás</strong>, az adóelőleg- és
+    járulékkötelezettségek mindenkor jogszerűen levonásra és befizetésre
+    kerültek, illetve hogy a munkavállaló a munkaviszony megszűnésekor a
+    munkaköréhez tartozó iratokat és eszközöket átadta.
+  </p>
+</div>
+
+<p>
+  Jelen igazolást a munkavállaló kérésére állítottuk ki. Az igazolás
+  felhasználható az új munkáltatóhoz történő bejelentkezéshez, NAV
+  adatszolgáltatáshoz és minden egyéb hivatalos eljárásban.
+</p>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {% if ctx.company.representative_name %}{{ ctx.company.representative_name }}<br>{% endif %}
+    munkáltató<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (átvettem)
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Mt. 2012. évi I. tv. 80. § alapján
+</div>
+
+</body>
+</html>

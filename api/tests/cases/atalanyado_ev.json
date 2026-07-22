@@ -1,0 +1,31 @@
+{
+  "case_id": "atalanyado_ev",
+  "engine": "flat_tax",
+  "title": "Átalányadós egyéni vállalkozó — Szja 50-57/B §, éves",
+  "legal_review_status": "PENDING_EXPERT_SIGNOFF",
+  "notes": [
+    "Dolgozó/vállalkozó: Kiss Mária átalányadós EV (általános 40%",
+    "költséghányad). Az éves SZJA-mentes plafon = éves min.bér / 2 =",
+    "322 800 × 12 / 2 = 1 936 800 Ft (Szja 53. § (5)). A plafon feletti",
+    "adóalapra 15% SZJA. Ez ÉVES számítás (nem havi). Golden = engine-számolt",
+    "karakterizáció, bérszakértői jóváhagyásig."
+  ],
+  "company": { "name": "Kiss Mária e.v.", "tax_number": "n/a" },
+  "employee": { "full_name": "Kiss Mária", "employment_kind": "atalanyado_ev" },
+  "tax_constants_year": 2026,
+  "months": [
+    {
+      "period_year": 2026,
+      "annual_gross_revenue": 6000000,
+      "cost_share": 40,
+      "annual_tax_exempt_cap": 1936800,
+      "expected": {
+        "deductible_cost_amount": "2400000",
+        "annual_tax_base": "3600000",
+        "tax_exempt_amount": "1936800",
+        "annual_taxable_amount": "1663200",
+        "annual_szja": "249480"
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+# ─────────────────────────────────────────────────────────────────
+#  Bérszámfejtő SaaS — backend Python függőségek (Python 3.11+)
+# ─────────────────────────────────────────────────────────────────
+
+# Web framework
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+
+# DB
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0  # opcionális, ha Alembic-re váltunk a kézi SQL helyett
+
+# Konfiguráció és validáció
+pydantic==2.10.3
+pydantic-settings==2.7.0
+python-dotenv==1.0.1
+email-validator==2.2.0
+
+# Hitelesítés
+python-jose[cryptography]==3.3.0
+argon2-cffi==23.1.0
+python-multipart==0.0.20  # FastAPI form-data feldolgozáshoz
+
+# PDF-generálás
+weasyprint==63.1
+jinja2==3.1.4
+
+# Excel/CSV export
+openpyxl==3.1.5
+
+# Tesztelés
+pytest==8.3.4
+pytest-asyncio==0.25.0
+httpx==0.28.1
+
+# Dev / lint (opcionális)
+black==24.10.0
+ruff==0.8.4
+mypy==1.13.0
+
+sentry-sdk==2.19.2
+
+slowapi==0.1.9

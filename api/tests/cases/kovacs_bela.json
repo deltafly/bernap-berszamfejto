@@ -1,0 +1,111 @@
+{
+  "case_id": "kovacs_bela",
+  "title": "Kovács Béla — reprezentatív teljes munkaviszony-ciklus (spec §6)",
+  "legal_review_status": "PENDING_EXPERT_SIGNOFF",
+  "notes": [
+    "A jövedelem-tételek (alapbér, műszak-/vasárnapi pótlék, betegszabadság 70%)",
+    "a rota/timesheet-réteg által ELŐRE kiszámított havi összegek — a tiszta",
+    "számfejtő-engine ezeket aggregátumként fogyasztja (pontosan úgy, ahogy a",
+    "production pay_run_service hívja).",
+    "A táppénz és a GYÁP TB-folyósító hatáskör (kifizetőhely/MÁK) — nem a normál",
+    "SZJA-engine-ágon megy, ezért itt nem szerepel jövedelem-tételként.",
+    "A 3 gyermek utáni családi kedvezmény: a tiszta engine-nek NINCS házastársi",
+    "megosztás-paramétere — a megosztást a pay_run_service réteg végzi (a deklarált",
+    "hányad szerint), MIELŐTT az engine-t hívja. Ezért itt a teljes 3×220 000 =",
+    "660 000 Ft jelenik meg golden-ként; a megosztott (330 000 Ft) változatot a",
+    "service-szintű eset fedi majd le. A jelen eset az engine-determinizmust rögzíti.",
+    "Az `expected` mezők az engine által SZÁMOLT golden-értékek (karakterizációs",
+    "teszt). A jogszabályi helyességet bérszakértőnek kell igazolnia — ez a",
+    "RELEASE_CHECKLIST #1 blokkoló lényege; ez a harness teszi gépiesíthetővé.",
+    "FRISSÍTÉS (motor: 2436e76, 'egyseges 18,5% TB-jarulek'): a családi",
+    "járulékkedvezmény mostantól a teljes 18,5% TBJ-re vetül összevontan — a 14%",
+    "pension+health mellett a 1,5% munkaerőpiacit is lefedi. Augusztusra (08) a",
+    "434 880 Ft kedvezmény mindet lenullázza → labor_market 0.00, net 225 120",
+    "(korábban 3 376.80 / 221 745). Júliusra (07) változatlan, mert ott a",
+    "kedvezmény csak részben fedte le a járulékokat."
+  ],
+  "company": {
+    "name": "Próbacég Logisztika Kft.",
+    "tax_number": "11111111-2-41",
+    "company_registry_number": "10-09-999999",
+    "address": "3300 Eger, Teszt utca 1.",
+    "representative_name": "Teszt Tamás",
+    "representative_title": "ügyvezető"
+  },
+  "employee": {
+    "full_name": "Kovács Béla",
+    "birth_date": "1978-01-21",
+    "tax_id": "8378011234",
+    "taj": "123456788",
+    "feor": "9225",
+    "skilled": false,
+    "marital_status": "házas",
+    "children_birth_years": [2008, 2010, 2013],
+    "hourly_gross_wage": 2100,
+    "employment_start": "2025-04-01",
+    "termination_notice": "2025-07-16",
+    "employment_end": "2025-08-15"
+  },
+  "tax_constants_year": 2025,
+  "common_input": {
+    "family_allowance_eligible_count": 3,
+    "family_allowance_shared_monthly_huf": 330000,
+    "employment_kind": "foglalkozas_fo",
+    "feor_unskilled": true
+  },
+  "months": [
+    {
+      "period_year": 2025,
+      "period_month": 7,
+      "workdays_in_month": 23,
+      "worked_days": 21,
+      "incomes": [
+        { "code": "0100", "name": "Alapbér (168 ó × 2100)", "amount": 352800 },
+        { "code": "0310", "name": "Műszakpótlék 30% (80 éjsz. ó)", "amount": 50400, "non_regular": true },
+        { "code": "0320", "name": "Vasárnapi pótlék 50% (16 ó)", "amount": 16800, "non_regular": true },
+        { "code": "0500", "name": "Betegszabadság 70% (3 nap arányos)", "amount": 35280 }
+      ],
+      "family_allowance_eligible_count": 3,
+      "expected": {
+        "wage_income": "388080.00",
+        "consolidated_income": "455280.00",
+        "consolidated_tax_base": "455280.00",
+        "family_allowance_used": "660000",
+        "family_contribution_credit_used": "204720.00",
+        "withheld_tax_advance": "0.00",
+        "pension_contribution": "14820.0000",
+        "health_insurance_in_kind": "18211.20",
+        "health_insurance_cash": "13658.40",
+        "labor_market_contribution": "6829.20",
+        "szocho": "59186.40",
+        "net_payable": "401760"
+      }
+    },
+    {
+      "period_year": 2025,
+      "period_month": 8,
+      "workdays_in_month": 21,
+      "worked_days": 10,
+      "incomes": [
+        { "code": "0100", "name": "Alapbér (80 ó × 2100, kilépésig)", "amount": 168000 },
+        { "code": "0310", "name": "Műszakpótlék 30% (24 éjsz. ó)", "amount": 15120, "non_regular": true },
+        { "code": "0900", "name": "Szabadságmegváltás (20 ó × távolléti díj)", "amount": 42000, "non_regular": true }
+      ],
+      "family_allowance_eligible_count": 3,
+      "expected": {
+        "wage_income": "168000.00",
+        "consolidated_income": "225120.00",
+        "consolidated_tax_base": "225120.00",
+        "family_allowance_used": "660000",
+        "family_contribution_credit_used": "434880.00",
+        "withheld_tax_advance": "0.00",
+        "pension_contribution": "0.00",
+        "health_insurance_in_kind": "0.00",
+        "health_insurance_cash": "0.00",
+        "labor_market_contribution": "0.00",
+        "szocho": "29265.60",
+        "net_payable": "225120"
+      }
+    }
+  ]
+}

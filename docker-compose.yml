@@ -1,0 +1,125 @@
+# ════════════════════════════════════════════════════════════════════
+#  Bérszámfejtő SaaS — docker-compose.yml
+#  ────────────────────────────────────────────────────────────────────
+#  Indítás:  docker-compose up -d
+#  Logok:    docker-compose logs -f api
+#  Migrálás: docker-compose exec db psql -U $POSTGRES_USER -d $POSTGRES_DB -f /sql/...
+# ════════════════════════════════════════════════════════════════════
+
+services:
+
+  # ─── PostgreSQL ────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: payroll_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:5432:5432"   # csak localhost-ról elérhető
+    volumes:
+      - payroll_db_data:/var/lib/postgresql/data
+      - ./sql:/sql:ro            # migrációk hozzáférhetőek a konténerből
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Backend API ───────────────────────────────────────────────────
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: payroll_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${PAYROLL_APP_USER:-payroll_app}:${PAYROLL_APP_PASSWORD:-CHANGE_ME}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRY_MINUTES: ${JWT_EXPIRY_MINUTES:-720}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"   # a nginx mögé tesszük
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz').read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ─── Admin frontend (Next.js) ─────────────────────────────────────
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    container_name: payroll_admin
+    restart: unless-stopped
+    environment:
+      # A Next.js proxy (/api/proxy/*) és a login server-action ezt használja
+      # — konténer-konténer, a docker-hálózat 'api' service-neve. NEM publikus
+      # URL és NEM az nginx-en keresztül megy.
+      BACKEND_URL: ${BACKEND_URL:-http://api:8000}
+      # Szerveroldali SSR-fetch (apiServerFetch) — szintén konténer-belső.
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://api:8000}
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+
+  # ─── Reverse proxy (nginx + Let's Encrypt) ─────────────────────────
+  # Production-ben kapcsolódó SSL certbot-tal ajánlott
+  nginx:
+    image: nginx:alpine
+    container_name: payroll_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./deploy/proxy_params.conf:/etc/nginx/proxy_params.conf:ro
+      - ./deploy/ssl:/etc/nginx/ssl:ro
+      - payroll_certbot_webroot:/var/www/certbot:ro
+    depends_on:
+      - api
+      - admin
+
+  # ─── Bootstrap (egyszeri seed) ─────────────────────────────────────
+  # Telepítés után fut le egyetlen alkalommal a demó-adatok feltöltéséhez:
+  #   docker-compose --profile bootstrap up bootstrap
+  # 
+  # Eredmény: 8 dolgozó, 2 cég, cafeteria-katalógus, 12 munkahely,
+  # bérelőlegek — minden UI-funkció lát adatot rögtön.
+  #
+  # Login után:  admin@demo.hu / test1234
+  bootstrap:
+    profiles: ["bootstrap"]
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: payroll_bootstrap
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    volumes:
+      - ./bin:/app/bin:ro
+      - ./sql:/app/sql:ro
+    working_dir: /app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["bash", "/app/bin/bootstrap.sh"]
+    restart: "no"
+
+volumes:
+  payroll_db_data:
+    driver: local
+  payroll_certbot_webroot:
+    driver: local

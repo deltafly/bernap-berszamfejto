@@ -1,0 +1,44 @@
+{
+  "case_id": "megbizasi_dij",
+  "engine": "pay_run",
+  "title": "Megbízási díj 10% költséghányaddal — Szja 17. § (3) b)",
+  "legal_review_status": "PENDING_EXPERT_SIGNOFF",
+  "notes": [
+    "Teszt cég: Próbacég Logisztika Kft. Megbízott: Horváth Lajos.",
+    "employment_kind='megbizas', 10% átalány költséghányad → az SZJA-alap a",
+    "bruttó × (1 - 0,10) képlettel csökken (a megbízott nyilatkozata szerint).",
+    "Golden = engine-számolt karakterizáció, bérszakértői jóváhagyásig."
+  ],
+  "company": { "name": "Próbacég Logisztika Kft.", "tax_number": "11111111-2-41" },
+  "employee": { "full_name": "Horváth Lajos", "employment_kind": "megbizas" },
+  "tax_constants_year": 2026,
+  "months": [
+    {
+      "period_year": 2026,
+      "period_month": 5,
+      "workdays_in_month": 20,
+      "worked_days": 20,
+      "employment_kind": "megbizas",
+      "cost_share_pct": 10,
+      "incomes": [
+        { "code": "0600", "name": "Megbízási díj", "amount": 500000 }
+      ],
+      "expected": {
+        "wage_income": "500000.00",
+        "consolidated_income": "500000.00",
+        "consolidated_tax_base": "450000.00",
+        "young_under_25_credit": "0",
+        "severely_disabled_credit": "0",
+        "newlywed_credit": "0",
+        "total_deductions": "160000.00",
+        "withheld_tax_advance": "67500.00",
+        "pension_contribution": "50000.00",
+        "health_insurance_in_kind": "20000.00",
+        "health_insurance_cash": "15000.00",
+        "labor_market_contribution": "7500.00",
+        "szocho": "65000.00",
+        "net_payable": "340000"
+      }
+    }
+  ]
+}

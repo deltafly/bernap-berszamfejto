@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Levonási jegyzék — {{ register.company_name }} — {{ register.label_hu }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 14mm 14mm 14mm;
+    @bottom-right {
+      content: "Levonási jegyzék · " counter(page) "/" counter(pages);
+      font-family: 'IBM Plex Sans', Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #888;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'IBM Plex Sans', Arial, sans-serif;
+    font-size: 9.5pt;
+    color: #1a1a1a;
+    margin: 0;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 6mm;
+    margin-bottom: 6mm;
+  }
+  .header h1 {
+    font-size: 16pt;
+    margin: 0 0 1mm 0;
+    font-weight: 700;
+  }
+  .header .tax-number {
+    font-size: 9pt;
+    color: #666;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .header .meta { text-align: right; }
+  .header .meta .doc-type {
+    font-size: 8pt;
+    letter-spacing: 1.5pt;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+  }
+  .header .meta .period {
+    font-size: 14pt;
+    font-weight: 700;
+    background: #831843;
+    color: #fff;
+    padding: 1.5mm 4mm;
+  }
+
+  h2.section {
+    font-size: 11pt;
+    text-transform: uppercase;
+    letter-spacing: 1.5pt;
+    color: #831843;
+    margin: 6mm 0 3mm 0;
+    padding-bottom: 1.5mm;
+    border-bottom: 1px solid #831843;
+  }
+
+  /* Részletes lista */
+  table.detail {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    margin-bottom: 4mm;
+  }
+  table.detail thead { background: #f4f4f4; }
+  table.detail th {
+    padding: 2.5mm 2mm;
+    border-bottom: 1.5pt solid #1a1a1a;
+    text-align: right;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.3pt;
+    color: #444;
+    font-weight: 600;
+  }
+  table.detail th.left { text-align: left; }
+  table.detail td {
+    padding: 2mm 2mm;
+    border-bottom: 1px solid #e5e5e5;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    vertical-align: top;
+  }
+  table.detail td.left { text-align: left; }
+  table.detail .pn {
+    font-family: 'JetBrains Mono', monospace;
+    color: #888;
+    font-size: 8pt;
+    width: 12mm;
+  }
+  table.detail .name {
+    font-weight: 600;
+    width: 36mm;
+  }
+  table.detail .ded-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    color: #666;
+    width: 10mm;
+  }
+  table.detail .ded-name {
+    font-size: 8.5pt;
+  }
+  table.detail .note {
+    font-size: 7.5pt;
+    color: #666;
+    font-style: italic;
+  }
+  table.detail .account {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5pt;
+    color: #831843;
+    white-space: nowrap;
+  }
+  table.detail .amount {
+    font-weight: 600;
+    width: 24mm;
+  }
+  table.detail tfoot tr {
+    background: #831843;
+    color: #fff;
+  }
+  table.detail tfoot td {
+    padding: 3mm 2mm;
+    font-weight: 700;
+    font-size: 10pt;
+  }
+
+  /* Csoport-aggregátum (átutalási tételek) */
+  table.groups {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+  table.groups thead { background: #fce7f3; }
+  table.groups th {
+    padding: 2.5mm 2mm;
+    border-bottom: 1.5pt solid #831843;
+    text-align: right;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.3pt;
+    color: #831843;
+    font-weight: 600;
+  }
+  table.groups th.left { text-align: left; }
+  table.groups td {
+    padding: 3mm 2mm;
+    border-bottom: 1px solid #fce7f3;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    vertical-align: top;
+  }
+  table.groups td.left { text-align: left; }
+  table.groups .group-name {
+    font-weight: 600;
+  }
+  table.groups .account {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    color: #831843;
+    white-space: nowrap;
+  }
+  table.groups .count {
+    color: #666;
+    font-size: 8.5pt;
+    width: 16mm;
+  }
+  table.groups .amount {
+    font-weight: 700;
+    width: 28mm;
+  }
+
+  .info-box {
+    background: #fef3c7;
+    border-left: 3pt solid #d97706;
+    padding: 3mm 4mm;
+    margin: 6mm 0;
+    font-size: 8.5pt;
+    line-height: 1.5;
+  }
+  .info-box strong { color: #92400e; }
+
+  .footer-info {
+    margin-top: 8mm;
+    padding-top: 4mm;
+    border-top: 1px solid #e5e5e5;
+    font-size: 7.5pt;
+    color: #888;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div>
+    <h1>{{ register.company_name }}</h1>
+    <div class="tax-number">Adószám: {{ register.company_tax_number }}</div>
+  </div>
+  <div class="meta">
+    <div class="doc-type">LEVONÁSI JEGYZÉK</div>
+    <div class="period">{{ register.label_hu }}</div>
+  </div>
+</header>
+
+<h2 class="section">Részletes levonás-tételek</h2>
+
+<table class="detail">
+  <thead>
+    <tr>
+      <th class="left">Törzs</th>
+      <th class="left">Munkavállaló</th>
+      <th class="left">Kód</th>
+      <th class="left">Levonás megnevezése / közlemény / jogcím-számla</th>
+      <th>Összeg (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for line in register.lines %}
+    <tr>
+      <td class="left pn">{{ line.employee_personnel_number }}</td>
+      <td class="left name">{{ line.employee_full_name }}</td>
+      <td class="left ded-code">{{ line.deduction_code }}</td>
+      <td class="left ded-name">
+        <strong>{{ line.deduction_name }}</strong>
+        {% if line.transfer_note %}
+        <div class="note">{{ line.transfer_note }}</div>
+        {% endif %}
+        {% if line.target_account %}
+        <div class="account">→ {{ line.target_account }}</div>
+        {% endif %}
+      </td>
+      <td class="amount">{{ line.amount | money }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td class="left" colspan="4">ÖSSZES LEVONÁS ({{ register.lines | length }} tétel)</td>
+      <td>{{ register.total_amount | money }} Ft</td>
+    </tr>
+  </tfoot>
+</table>
+
+<h2 class="section">Levonások típus szerinti összesítése — átutalási feladat</h2>
+
+<table class="groups">
+  <thead>
+    <tr>
+      <th class="left">Levonás megnevezése</th>
+      <th class="left">Cél-számlaszám</th>
+      <th>Tételek</th>
+      <th>Átutalandó (Ft)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for group in register.groups %}
+    <tr>
+      <td class="left group-name">{{ group.deduction_name }}</td>
+      <td class="left account">
+        {% if group.target_account %}{{ group.target_account }}{% else %}—{% endif %}
+      </td>
+      <td class="count">{{ group.line_count }} dolgozó</td>
+      <td class="amount">{{ group.total_amount | money }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="info-box">
+  <strong>Felhívás:</strong> A Munka Törvénykönyve 161. § alapján a nettó bérből levonható összegek
+  korlátozottak. Gyermektartás: a nettó max 50%-a. Egyéb letiltás: max 33%. Együttes felső
+  határ: a nettó 50%-a (egyes esetekben 66%). A YTD-követés és a felső-határ ellenőrzés
+  a számfejtés során automatikusan megtörténik. A célszámlákra való átutalás az
+  utalási listában külön tételként jelenik meg.
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ register.generated_at.strftime("%Y. %m. %d.") }} ·
+  forrás: pay_run_deduction snapshotok
+</div>
+
+</body>
+</html>

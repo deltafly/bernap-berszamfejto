@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>NY30 — Első házasok kedvezménye — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+
+.section-banner {
+  background: #1a1a1a;
+  color: #fff;
+  padding: 2.5mm 4mm;
+  margin: 5mm 0 3mm 0;
+  font-size: 9.5pt;
+  font-weight: 700;
+  letter-spacing: 0.5pt;
+  text-transform: uppercase;
+}
+
+.benefit-box {
+  background: #fdf2f8;
+  border: 2pt solid #be185d;
+  padding: 5mm 6mm;
+  margin: 5mm 0;
+  text-align: center;
+}
+.benefit-box .label {
+  font-size: 8.5pt;
+  text-transform: uppercase;
+  letter-spacing: 1.5pt;
+  color: #831843;
+  margin-bottom: 2mm;
+}
+.benefit-box .value {
+  font-size: 18pt;
+  font-weight: 700;
+  color: #831843;
+}
+.benefit-box .duration {
+  font-size: 9pt;
+  color: #555;
+  margin-top: 2mm;
+}
+
+.declaration-list {
+  font-size: 9pt;
+  margin: 3mm 0;
+}
+.declaration-list li {
+  margin-bottom: 2mm;
+}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">NY30 — ELSŐ HÁZASOK KEDV.</div>
+</div>
+
+<h1 class="doc-title">NY30</h1>
+<p style="text-align: center; color: #555; font-size: 10pt; margin: -4mm 0 2mm 0;">
+  Adóelőleg-csökkentő nyilatkozat — első házasok kedvezményéhez
+</p>
+<p style="text-align: center; color: #888; font-size: 8.5pt; margin: 0 0 4mm 0;">
+  1995. évi CXVII. tv. (Szja tv.) 29/C. § alapján
+</p>
+
+<div class="section-banner">1. A nyilatkozó adatai</div>
+
+<div class="data-block">
+  <div class="row"><div class="label">Munkavállaló neve:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  <div class="row"><div class="label">Adóazonosító jel:</div>
+    <div class="value mono">{{ ctx.employee.tax_id }}</div></div>
+  {% if ctx.employee.address %}
+  <div class="row"><div class="label">Lakcíme:</div>
+    <div class="value">{{ ctx.employee.address }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Munkáltató:</div>
+    <div class="value">{{ ctx.company.name }}</div></div>
+  <div class="row"><div class="label">Munkáltató adószáma:</div>
+    <div class="value mono">{{ ctx.company.tax_number }}</div></div>
+  <div class="row"><div class="label">Adóév:</div>
+    <div class="value"><strong>{{ ctx.extras.tax_year or ctx.issue_date.year }}</strong></div></div>
+</div>
+
+<div class="section-banner">2. A házasságkötés adatai</div>
+
+<div class="data-block">
+  <div class="row"><div class="label">Házastárs neve:</div>
+    <div class="value"><strong>{{ ctx.extras.spouse_name or '...' }}</strong></div></div>
+  {% if ctx.extras.spouse_tax_id %}
+  <div class="row"><div class="label">Házastárs adóazonosítója:</div>
+    <div class="value mono">{{ ctx.extras.spouse_tax_id }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Házasságkötés napja:</div>
+    <div class="value"><strong>{{ ctx.extras.marriage_date or '...' }}</strong></div></div>
+  <div class="row"><div class="label">A 24 hónap lejárta:</div>
+    <div class="value">{{ ctx.extras.benefit_end_date or '...' }}</div></div>
+</div>
+
+<div class="benefit-box">
+  <div class="label">2026-os havi kedvezmény mértéke</div>
+  <div class="value">33 335 Ft / hó / fő</div>
+  <div class="duration">a házasságkötést követő 24 naptári hónapban (Szja tv. 29/C. § (1) bek.)</div>
+</div>
+
+<div class="section-banner">3. A kedvezmény megosztása</div>
+
+<p style="font-size: 9.5pt; margin-bottom: 3mm;">
+  A 24 hónapos kedvezmény-időszakban házastársammal {% if ctx.extras.share_mode == 'split' %}<strong>50-50%-os arányban megosztjuk</strong>{% elif ctx.extras.share_mode == 'self' %}<strong>én egyedül érvényesítem</strong>{% else %}az alábbi módon érvényesítjük{% endif %} a kedvezményt:
+</p>
+
+<div class="data-block" style="margin-left: 4mm;">
+  <div class="row">
+    <div class="label">☐ Egyedül érvényesítem:</div>
+    <div class="value">{% if ctx.extras.share_mode == 'self' %}× igen{% else %}—{% endif %}</div>
+  </div>
+  <div class="row">
+    <div class="label">☐ 50–50%-ban megosztom:</div>
+    <div class="value">{% if ctx.extras.share_mode == 'split' %}× igen{% else %}—{% endif %}</div>
+  </div>
+  <div class="row">
+    <div class="label">☐ Egyedi arányban:</div>
+    <div class="value">
+      {% if ctx.extras.self_share_percent %}saját rész {{ ctx.extras.self_share_percent }}%, partner rész {{ 100 - ctx.extras.self_share_percent }}%{% else %}—{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="section-banner">4. Nyilatkozat</div>
+
+<ul class="declaration-list">
+  <li>A fenti adatok a valóságnak megfelelnek.</li>
+  <li>Igazolom, hogy <strong>egyikünk sem volt korábban házas</strong>, vagy ha igen, akkor a korábbi házasság halál vagy bíróság jogerős határozata alapján szűnt meg.</li>
+  <li>A kedvezmény mértékének változása esetén (válás, új házasság, 24 hónap leteltét megelőzően családi kedvezményre jogosult gyermek születése) <strong>haladéktalanul új nyilatkozatot teszek</strong>, és átadom a munkáltatónak.</li>
+  <li>Tudomásul veszem, hogy a valótlan tartalmú nyilatkozat alapján igénybevett kedvezmény jogosulatlan adóelőleg-csökkentésnek minősül, és <strong>visszafizetésére + 12% bírságra</strong> köteles vagyok az adóévre vonatkozó adóbevallásban (Szja tv. 46. § (8) bek.).</li>
+</ul>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    nyilatkozó (munkavállaló)
+  </div>
+  <div class="sig">
+    munkáltatói képviselő<br>
+    (átvettem)<br>
+    <span style="font-size: 7.5pt; text-transform: none; letter-spacing: 0;">P. H.</span>
+  </div>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Szja tv. 1995. évi CXVII. tv. 29/C. § szerint
+</div>
+
+</body>
+</html>

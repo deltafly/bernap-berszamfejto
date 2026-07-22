@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Szabadság-engedélyező lap — {{ ctx.employee.full_name }}</title>
+<style>
+{% include '_common.css' %}
+.balance-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm;
+  margin: 4mm 0;
+}
+.balance-grid .stat {
+  background: #f4f4f4; border: 1px solid #ccc; padding: 3mm 4mm; text-align: center;
+}
+.balance-grid .stat .label {
+  font-size: 7pt; text-transform: uppercase; letter-spacing: 0.3pt;
+  color: #555; display: block; margin-bottom: 1mm;
+}
+.balance-grid .stat .value {
+  font-size: 14pt; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.balance-grid .stat.remaining { background: #ecfdf5; border-color: #047857; }
+.balance-grid .stat.remaining .value { color: #064e3b; }
+
+.request-box {
+  background: #eff6ff; border: 2pt solid #1d4ed8; padding: 4mm 5mm; margin: 5mm 0;
+}
+.approval-box {
+  background: #f9f9f9; border: 1.5pt dashed #888; padding: 4mm 5mm; margin: 5mm 0;
+  font-size: 9pt;
+}
+</style>
+</head>
+<body>
+
+<div class="company-header">
+  <div class="left">
+    <h1>{{ ctx.company.name }}</h1>
+    <div class="meta">
+      {% if ctx.company.address %}{{ ctx.company.address }}<br>{% endif %}
+      Adószám: {{ ctx.company.tax_number }}
+    </div>
+  </div>
+  <div class="right">SZABADSÁG-ENGEDÉLYEZŐ</div>
+</div>
+
+<h1 class="doc-title">SZABADSÁG-ENGEDÉLYEZŐ LAP</h1>
+<p style="text-align: center; color: #555; font-size: 9pt; margin: -4mm 0 6mm 0;">
+  Mt. (2012. évi I. tv.) 122–125. § alapján
+</p>
+
+<div class="data-block">
+  <div class="row"><div class="label">Munkavállaló neve:</div>
+    <div class="value">{{ ctx.employee.full_name }}</div></div>
+  {% if ctx.employee.personnel_number %}
+  <div class="row"><div class="label">Törzsszám:</div>
+    <div class="value mono">{{ ctx.employee.personnel_number }}</div></div>
+  {% endif %}
+  <div class="row"><div class="label">Munkakör:</div>
+    <div class="value">{{ ctx.employment.job_title or '...' }}</div></div>
+  <div class="row"><div class="label">Adóév:</div>
+    <div class="value"><strong>{{ ctx.extras.year or ctx.issue_date.year }}</strong></div></div>
+</div>
+
+<h2 class="section">1. Szabadság-egyenleg</h2>
+
+<div class="balance-grid">
+  <div class="stat">
+    <span class="label">Éves alapszabadság</span>
+    <span class="value">{{ ctx.extras.entitled_days or 20 }} nap</span>
+  </div>
+  <div class="stat">
+    <span class="label">Eddig kivett</span>
+    <span class="value">{{ ctx.extras.used_days or 0 }} nap</span>
+  </div>
+  <div class="stat remaining">
+    <span class="label">Még felhasználható</span>
+    <span class="value">{{ (ctx.extras.entitled_days or 20) - (ctx.extras.used_days or 0) }} nap</span>
+  </div>
+</div>
+
+<h2 class="section">2. A szabadság-kérelem</h2>
+
+<div class="request-box">
+  <table style="width: 100%; font-size: 9.5pt;">
+    <tr>
+      <td style="padding: 1.5mm 0; width: 35%;"><strong>Kezdő dátum:</strong></td>
+      <td style="font-size: 12pt; font-weight: 700;">{{ ctx.extras.start_date or '...' }}</td>
+    </tr>
+    <tr>
+      <td style="padding: 1.5mm 0;"><strong>Záró dátum:</strong></td>
+      <td style="font-size: 12pt; font-weight: 700;">{{ ctx.extras.end_date or '...' }}</td>
+    </tr>
+    <tr>
+      <td style="padding: 1.5mm 0;"><strong>Munkanapok száma:</strong></td>
+      <td style="font-size: 12pt; font-weight: 700;">{{ ctx.extras.requested_days or '...' }} nap</td>
+    </tr>
+    <tr>
+      <td style="padding: 1.5mm 0;"><strong>Szabadság típusa:</strong></td>
+      <td>{{ ctx.extras.leave_type or 'Éves alapszabadság' }}</td>
+    </tr>
+  </table>
+</div>
+
+{% if ctx.extras.reason %}
+<p style="font-size: 9.5pt;"><strong>Kérelem indoka:</strong> {{ ctx.extras.reason }}</p>
+{% endif %}
+
+<h2 class="section">3. A munkavállaló nyilatkozatai</h2>
+<ul style="font-size: 9pt; margin: 2mm 0;">
+  <li>Tudomásul veszem, hogy a szabadság a munkáltatói engedélyezésig
+      <strong>nem vehető ki</strong>; engedély nélküli távollét igazolatlan
+      hiányzásnak minősül.</li>
+  <li>A szabadság alatt — Mt. 124. § alapján — a munkáltató munkavégzésre
+      nem hívhat fel, kivéve ha a munkavállaló önként vállalja.</li>
+  <li>A szabadság ideje alatt elérhető telefonszám:
+      <span class="mono">{{ ctx.extras.contact_phone or '...' }}</span></li>
+</ul>
+
+<div class="place-date">
+  Kelt: {{ ctx.issue_place }}, {{ ctx.issue_date_hu }}
+</div>
+
+<div class="signatures">
+  <div class="sig">
+    {{ ctx.employee.full_name }}<br>
+    munkavállaló (kérelmező)
+  </div>
+</div>
+
+<div class="approval-box">
+  <strong>Munkáltatói engedélyezés (Mt. 122. § (4) bek.):</strong><br><br>
+  ☐ Engedélyezve · ☐ Más időpontra módosítva · ☐ Elutasítva<br><br>
+  Indoklás (módosítás/elutasítás esetén):<br>
+  ............................................................................<br><br>
+  Engedélyező neve, beosztása: ........................................<br>
+  Aláírás: ........................................  Dátum: .........................<br>
+  <span style="color: #888;">P. H.</span>
+</div>
+
+<div class="footer-info">
+  Generálta: Bérszámfejtő SaaS · v0.1 · {{ ctx.issue_date.strftime("%Y. %m. %d.") }} ·
+  Mt. 2012. évi I. tv. 122–125. §
+</div>
+</body>
+</html>

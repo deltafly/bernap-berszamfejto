@@ -403,3 +403,7 @@ npm run build
 npx playwright install chromium
 npx playwright test
 ```
+
+## Licenc
+
+MIT — lásd a [LICENSE](LICENSE) fájlt. © 2026 Molnár Barna

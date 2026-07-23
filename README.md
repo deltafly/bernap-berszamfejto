@@ -404,6 +404,10 @@ npx playwright install chromium
 npx playwright test
 ```
 
+## Szerző
+
+**Molnár Barna** — [LinkedIn](https://www.linkedin.com/in/barna-molnár-01b7b41b0)
+
 ## Licenc
 
 MIT — lásd a [LICENSE](LICENSE) fájlt. © 2026 Molnár Barna

@@ -2,6 +2,10 @@
 name = "payroll-api"
 version = "0.1.0"
 description = "Magyar bérszámfejtő & munkaerő-nyilvántartó SaaS — REST API"
+license = "MIT"
+authors = [
+    { name = "Molnár Barna" },
+]
 requires-python = ">=3.12"
 dependencies = [
     "fastapi[standard]>=0.115",

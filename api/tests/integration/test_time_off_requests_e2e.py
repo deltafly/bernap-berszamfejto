@@ -9,6 +9,7 @@ Valós PostgreSQL ellen fut; PG nélküli sandboxban automatikusan skip-el.
 """
 from __future__ import annotations
 
+from datetime import date, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
@@ -103,10 +104,15 @@ async def test_employee_time_off_self_service_flow():
             assert sick["requires_doctor_note"] is True
 
             # 2) Kérvény beadása — submitted állapotban, 5 munkanap (hét).
+            # Dinamikus JÖVŐBELI hét (hétfő..péntek), hogy a múltbeli-dátum guard
+            # ne buktassa a tesztet a naptár előrehaladtával.
+            today = date.today()
+            next_monday = today + timedelta(days=(7 - today.weekday()))  # mindig jövőbeli hétfő
+            next_friday = next_monday + timedelta(days=4)
             create_res = await client.post("/v1/time-off-requests", json={
                 "time_off_type_id": str(type_vacation),
-                "start_date": "2026-08-03",   # hétfő
-                "end_date": "2026-08-07",     # péntek
+                "start_date": next_monday.isoformat(),
+                "end_date": next_friday.isoformat(),
                 "decision_note": "Nyári szabadság",
             })
             assert create_res.status_code == 201, create_res.text
@@ -127,10 +133,26 @@ async def test_employee_time_off_self_service_flow():
             # Védelmi ellenőrzés: fordított dátum → 400.
             bad = await client.post("/v1/time-off-requests", json={
                 "time_off_type_id": str(type_vacation),
-                "start_date": "2026-08-07",
-                "end_date": "2026-08-03",
+                "start_date": next_friday.isoformat(),
+                "end_date": next_monday.isoformat(),
             })
             assert bad.status_code == 400, bad.text
+
+            # Múltbeli kezdő dátum → 400 (nincs visszamenőleges önkiszolgálás).
+            past = await client.post("/v1/time-off-requests", json={
+                "time_off_type_id": str(type_vacation),
+                "start_date": (today - timedelta(days=7)).isoformat(),
+                "end_date": (today - timedelta(days=3)).isoformat(),
+            })
+            assert past.status_code == 400, past.text
+
+            # Ismeretlen/idegen szabadság-típus → 404 (nem nyers FK-500).
+            unknown = await client.post("/v1/time-off-requests", json={
+                "time_off_type_id": str(uuid4()),
+                "start_date": next_monday.isoformat(),
+                "end_date": next_friday.isoformat(),
+            })
+            assert unknown.status_code == 404, unknown.text
 
     finally:
         await session.rollback()

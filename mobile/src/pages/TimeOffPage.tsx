@@ -69,15 +69,42 @@ export function TimeOffPage({ onBack, onLoggedOut }: TimeOffPageProps) {
     onLoggedOut();
   }, [onLoggedOut]);
 
-  const load = useCallback(async () => {
+  // Csak a saját kérvények frissítése (beadás után) — NEM tölti újra a statikus
+  // típus-katalógust, és hiba esetén NEM írja felül a bannert (pl. a sikeres
+  // beadás visszajelzését), csak 401-nél léptet ki.
+  const refreshMine = useCallback(async () => {
     try {
-      const [t, m] = await Promise.all([getTimeOffTypes(), getMyTimeOffRequests()]);
+      setMine(await getMyTimeOffRequests());
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) await handleUnauthed();
+    }
+  }, [handleUnauthed]);
+
+  const load = useCallback(async () => {
+    // A típus-katalógus és a saját kérvények FÜGGETLENÜL töltődnek: az egyik
+    // hibája ne blokkolja a másikat.
+    try {
+      const t = await getTimeOffTypes();
       setTypes(t);
-      setMine(m);
       if (t.length > 0) setTypeId((prev) => prev || t[0].id);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         await handleUnauthed();
+        return;
+      }
+      // a típus-hiba nem blokkolja a saját-kérvények betöltését
+    }
+    try {
+      setMine(await getMyTimeOffRequests());
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        await handleUnauthed();
+        return;
+      }
+      // Nem-dolgozó (manager/HR/admin) fiók: a /mine 403/404 → érthető üzenet,
+      // nem "beragadt" hibabanner.
+      if (err instanceof ApiError && (err.status === 403 || err.status === 404)) {
+        setBanner({ kind: 'info', text: 'Ez a funkció a dolgozói fiókokhoz érhető el.' });
         return;
       }
       setBanner({
@@ -104,6 +131,10 @@ export function TimeOffPage({ onBack, onLoggedOut }: TimeOffPageProps) {
       setBanner({ kind: 'error', text: 'A vége nem lehet a kezdetnél korábbi.' });
       return;
     }
+    if (startDate < todayIso()) {
+      setBanner({ kind: 'error', text: 'A kezdet dátuma nem lehet a múltban.' });
+      return;
+    }
     if (!(await isOnline())) {
       setBanner({
         kind: 'warning',
@@ -124,7 +155,7 @@ export function TimeOffPage({ onBack, onLoggedOut }: TimeOffPageProps) {
       await successFeedback();
       setBanner({ kind: 'info', text: 'Kérvény beadva. A vezető jóváhagyására vár.' });
       setNote('');
-      await load();
+      await refreshMine();
     } catch (err) {
       await errorFeedback();
       if (err instanceof ApiError && err.status === 401) {
@@ -202,6 +233,7 @@ export function TimeOffPage({ onBack, onLoggedOut }: TimeOffPageProps) {
                 className="input mono"
                 style={{ textAlign: 'left', paddingLeft: 16, fontSize: 15 }}
                 type="date"
+                min={todayIso()}
                 value={startDate}
                 onChange={(e) => {
                   setStartDate(e.target.value);

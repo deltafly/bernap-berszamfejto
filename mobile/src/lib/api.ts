@@ -206,14 +206,28 @@ export async function getTimeOffTypes(): Promise<TimeOffType[]> {
   return await apiRequest<TimeOffType[]>('/v1/time-off-requests/types');
 }
 
+// A POST /time-off-requests válasza (szerver: TimeOffRequestOut) — NEM tartalmaz
+// type_code/type_name mezőt (az csak a /mine listában van).
+export interface TimeOffRequestCreated {
+  id: string;
+  employee_id: string;
+  time_off_type_id: string;
+  start_date: string;
+  end_date: string;
+  working_days_count: string | null;
+  state: TimeOffState;
+  decision_note: string | null;
+  created_at: string;
+}
+
 export async function getMyTimeOffRequests(): Promise<TimeOffRequestMine[]> {
   return await apiRequest<TimeOffRequestMine[]>('/v1/time-off-requests/mine');
 }
 
 export async function submitTimeOffRequest(
   req: TimeOffRequestCreate,
-): Promise<TimeOffRequestMine> {
-  return await apiRequest<TimeOffRequestMine>('/v1/time-off-requests', {
+): Promise<TimeOffRequestCreated> {
+  return await apiRequest<TimeOffRequestCreated>('/v1/time-off-requests', {
     method: 'POST',
     body: req,
   });

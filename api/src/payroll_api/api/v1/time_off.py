@@ -1,5 +1,5 @@
 """Szabadság-kérvény: dolgozó beadja → manager/HR jóváhagyja vagy elutasítja."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Annotated
 from uuid import UUID
 
@@ -82,13 +82,32 @@ async def submit_request(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="A vége dátum nem lehet a kezdetnél korábbi",
         )
+    if payload.start_date < date.today():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A kezdet dátuma nem lehet a múltban",
+        )
 
-    emp_stmt = select(Employee.id).where(Employee.user_id == user.sub)
-    emp_id = (await db.execute(emp_stmt)).scalar_one_or_none()
+    # limit(1)+first(): ha egy user több dolgozói rekordhoz kötődne (nincs rá
+    # unique constraint), NE MultipleResultsFound → 500, hanem determinisztikus.
+    emp_stmt = select(Employee.id).where(Employee.user_id == user.sub).limit(1)
+    emp_id = (await db.execute(emp_stmt)).scalars().first()
     if not emp_id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="A felhasználóhoz nincs dolgozói profil",
+        )
+
+    # A szabadság-típus létezik, aktív és a tenant sajátja? (különben a FK nyers
+    # 500-at dobna, illetve idegen/inaktív típus csúszhatna be.)
+    type_ok = await db.execute(text("""
+        SELECT 1 FROM time_off_type
+         WHERE id = :ttid AND tenant_id = :tid AND is_active = true
+    """), {"ttid": str(payload.time_off_type_id), "tid": str(user.tid)})
+    if type_ok.first() is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Ismeretlen vagy inaktív szabadság-típus",
         )
 
     # Munkanapok számolása (egyszerű: hétvége nélkül; később ünnepnapokat is figyelembe veszünk)
@@ -140,8 +159,10 @@ async def list_mine(
 ) -> list[dict]:
     """A bejelentkezett dolgozó SAJÁT kérvényei (legújabb elöl), a típus nevével."""
     emp_id = (
-        await db.execute(select(Employee.id).where(Employee.user_id == user.sub))
-    ).scalar_one_or_none()
+        await db.execute(
+            select(Employee.id).where(Employee.user_id == user.sub).limit(1)
+        )
+    ).scalars().first()
     if not emp_id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -152,7 +173,7 @@ async def list_mine(
                r.start_date, r.end_date, r.working_days_count, r.state,
                r.decision_note, r.created_at
           FROM time_off_request r
-          JOIN time_off_type tt ON tt.id = r.time_off_type_id
+          JOIN time_off_type tt ON tt.id = r.time_off_type_id AND tt.tenant_id = r.tenant_id
          WHERE r.employee_id = :eid AND r.tenant_id = :tid
          ORDER BY r.start_date DESC, r.created_at DESC
     """), {"eid": str(emp_id), "tid": str(user.tid)})
@@ -162,12 +183,16 @@ async def list_mine(
 @router.get("/pending", response_model=list[TimeOffRequestOut])
 async def list_pending(
     db: Annotated[AsyncSession, Depends(get_db_with_rls)],
-    _user: Annotated[TokenPayload, Depends(require_role("tenant_admin", "hr_manager", "manager"))],
+    user: Annotated[TokenPayload, Depends(require_role("tenant_admin", "hr_manager", "manager"))],
 ) -> list[TimeOffRequest]:
-    """Manager/HR nézet: jóváhagyásra váró kérvények."""
+    """Manager/HR nézet: jóváhagyásra váró kérvények.
+    Explicit tenant-szűrő az RLS mellé (BYPASSRLS/superuser DB-n is szűr)."""
     stmt = (
         select(TimeOffRequest)
-        .where(TimeOffRequest.state == "submitted")
+        .where(
+            TimeOffRequest.state == "submitted",
+            TimeOffRequest.tenant_id == user.tid,
+        )
         .order_by(TimeOffRequest.requested_at)
     )
     return list((await db.execute(stmt)).scalars().all())
@@ -182,7 +207,9 @@ async def decide_request(
 ) -> TimeOffRequest:
     """Jóváhagyás vagy elutasítás. Csak `submitted` állapotból."""
     req = await db.get(TimeOffRequest, request_id)
-    if not req:
+    # Tenant-scoping: idegen tenant kérvényét NEM láthatja/dönthet róla (a 404
+    # nem árulja el, hogy létezik-e). Az RLS mellé explicit, BYPASSRLS DB-n is véd.
+    if not req or req.tenant_id != user.tid:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Kérvény nem található")
 
     if req.state != "submitted":

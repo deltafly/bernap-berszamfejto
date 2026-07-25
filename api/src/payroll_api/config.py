@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     environment: str = "development"  # development | staging | production
     debug: bool = True
 
+    # Adatvezérelt adószabály-motor (tax_rule) globális kapcsoló. False esetén a
+    # bérszámfejtés akkor sem futtatja az extra szabályokat, ha a tenantnak van
+    # tax_rule sora — vész-kikapcsoló a hardkódolt motor mellé. (Fázis-1.)
+    enable_tax_rule_engine: bool = True
+
     # CORS — Next.js admin + Capacitor mobile
     cors_origins: list[str] = [
         "http://localhost:3000",

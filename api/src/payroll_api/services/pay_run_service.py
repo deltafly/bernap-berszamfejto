@@ -34,6 +34,9 @@ from .payroll_engine import (
     FamilyAllowance, PersonalCredits,
     calculate_pay_run, Q2,
 )
+from payroll_api.config import get_settings
+from .tax_rule_engine import evaluate_rules
+from .tax_rule_loader import load_tax_rules
 
 
 class PayRunServiceError(Exception):
@@ -264,7 +267,7 @@ async def calculate_and_persist(
     """Számfejtés + snapshot mentése. Visszaad: (pay_run_id, engine_result)."""
     # 1. Employment létezik-e
     emp_row = await session.execute(text("""
-        SELECT em.id, em.employee_id, em.income_type, em.agreed_wage,
+        SELECT em.id, em.employee_id, em.income_type, em.kind, em.agreed_wage,
                em.weekly_hours, em.start_date, em.end_date,
                e.last_name, e.first_name
           FROM employment em
@@ -385,6 +388,32 @@ async def calculate_and_persist(
     # 6. ENGINE FUTTATÁS
     result = calculate_pay_run(pri_input, tax_constants)
 
+    # 6b. ADATVEZÉRELT EXTRA ADÓSZABÁLYOK (Fázis-1, ADDITÍV + GUARDED).
+    # A hardkódolt motor UTÁN, a tenant tax_rule soraiból az interpreter extra
+    # tételeket (pl. új különadó) számol a motor-eredményre. KRITIKUS: ha a
+    # tenantnak NINCS aktív tax_rule sora (a normál eset), ez TELJES NO-OP →
+    # a bérszámfejtés viselkedése BITTRE VÁLTOZATLAN (a golden tesztek ezt
+    # bizonyítják). Vész-kikapcsoló: settings.enable_tax_rule_engine.
+    extra_net_delta = Decimal("0")
+    if get_settings().enable_tax_rule_engine:
+        extra_rules = await load_tax_rules(session, on_date, tenant_id)
+        if extra_rules:
+            rule_ctx = {
+                "gross": result.consolidated_income,
+                "consolidated_income": result.consolidated_income,
+                "consolidated_tax_base": result.consolidated_tax_base,
+                "net": result.net_payable,
+                # a 44 tax_constant névvel (floor_ref/képlet hivatkozhat rájuk)
+                **{k.value: v for k, v in tax_constants.values.items()},
+            }
+            rule_meta = {
+                "income_type": emp["income_type"],
+                "employment_kind": emp["kind"],
+            }
+            rr = evaluate_rules(extra_rules, rule_ctx, rule_meta)
+            # a szabályok által a nettóból levont összeg (Σ affects=net)
+            extra_net_delta = Q2(result.net_payable - rr.net)
+
     # 7a) pay_run
     pr_row = await session.execute(text("""
         INSERT INTO pay_run (
@@ -477,9 +506,11 @@ async def calculate_and_persist(
         "health_cash": result.health_insurance_cash,
         "labor_market": result.labor_market_contribution,
         "szocho": result.szocho,
-        "deductions": result.total_deductions,
+        # Fázis-1: az adatvezérelt extra szabályok additívan növelik a levonást
+        # és csökkentik a nettót. extra_net_delta == 0, ha nincs tax_rule → változatlan.
+        "deductions": result.total_deductions + extra_net_delta,
         "rounding": result.rounding_5_10,
-        "net": result.net_payable,
+        "net": result.net_payable - extra_net_delta,
     })
 
     return UUID(str(pay_run_id)), result
